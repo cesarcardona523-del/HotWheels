@@ -1,7 +1,45 @@
-<h2>Mi Colección Hot Wheels</h2>
-<p>Tu código de acceso es:</p>
-<p style="font-size:32px;font-weight:bold;letter-spacing:6px">{{ .Token }}</p>
-<p>Escríbelo en la app. Vence en 15 minutos.</p>
-<p>También puedes entrar con este enlace (ábrelo en el mismo navegador donde pediste el código):<br>
-<a href="{{ .ConfirmationURL }}">Entrar a mi colección</a></p>
-<p style="color:#888">Si no pediste este correo, ignóralo.</p>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Tu acceso a Diecast Vault</title>
+</head>
+<body style="margin:0;padding:0;background:#080b12;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Tu código de acceso es {{ .Token }}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#080b12;">
+<tr><td align="center" style="padding:32px 16px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:460px;background:#121826;border:1px solid #1e293b;border-radius:20px;">
+    <tr><td style="height:6px;background:#ff5500;background-image:linear-gradient(90deg,#ff5500,#ff7b00);border-radius:20px 20px 0 0;font-size:0;line-height:0;">&nbsp;</td></tr>
+    <tr><td style="padding:28px 28px 8px;font-family:Arial,Helvetica,sans-serif;">
+      <div style="font-size:22px;font-weight:800;letter-spacing:.5px;color:#f1f5f9;text-transform:uppercase;">Diecast <span style="color:#ff7b00;">Vault</span></div>
+      <div style="font-size:10px;letter-spacing:3px;color:#94a3b8;text-transform:uppercase;margin-top:4px;">Colección a escala</div>
+    </td></tr>
+    <tr><td style="padding:16px 28px 0;font-family:Arial,Helvetica,sans-serif;color:#cbd5e1;font-size:15px;line-height:22px;">
+      <h1 style="margin:0 0 8px;font-size:20px;color:#f1f5f9;">Tu acceso a Diecast Vault</h1>
+      <p style="margin:0;">Usa este código para entrar a tu colección.</p>
+    </td></tr>
+    <tr><td style="padding:20px 28px 4px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#080b12;border:1px solid #1e293b;border-radius:14px;">
+        <tr><td align="center" style="padding:18px 8px 6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:3px;color:#94a3b8;text-transform:uppercase;">Tu código</td></tr>
+        <tr><td align="center" style="padding:0 8px 18px;font-family:'Courier New',Courier,monospace;font-size:34px;font-weight:700;letter-spacing:8px;color:#00d2ff;">{{ .Token }}</td></tr>
+      </table>
+    </td></tr>
+    <tr><td style="padding:8px 28px 0;font-family:Arial,Helvetica,sans-serif;color:#94a3b8;font-size:13px;line-height:19px;">
+      Escríbelo en la app. Caduca en 1 hora.
+    </td></tr>
+    <tr><td align="center" style="padding:22px 28px 6px;">
+      <a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#ff5500;background-image:linear-gradient(135deg,#ff5500,#ff7b00);color:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:700;text-decoration:none;padding:14px 28px;border-radius:12px;">Entrar a mi colección</a>
+    </td></tr>
+    <tr><td align="center" style="padding:4px 28px 24px;font-family:Arial,Helvetica,sans-serif;color:#64748b;font-size:12px;line-height:17px;">
+      El botón funciona en el mismo navegador donde pediste el acceso.<br>Si lo abres en otro, usa el código.
+    </td></tr>
+    <tr><td style="border-top:1px solid #1e293b;padding:16px 28px 24px;font-family:Arial,Helvetica,sans-serif;color:#64748b;font-size:12px;line-height:17px;">
+      Si no pediste este acceso, ignora este correo: nadie puede entrar sin el código.
+    </td></tr>
+  </table>
+</td></tr>
+</table>
+</body>
+</html>

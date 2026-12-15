@@ -1,42 +1,136 @@
 @import "tailwindcss";
 
-@theme {
-  --color-bg: #0f1115;
-  --color-surface: #181b22;
-  --color-surface2: #222630;
-  --color-line: #2e3340;
-  --color-muted: #9aa3b2;
-  --color-ink: #f3f5f8;
-  --color-orange: #ff6b00;
-  --color-orange-soft: #ff8a33;
-  --color-blue: #1e88ff;
-  --color-ok: #22c55e;
-  --color-danger: #ef4444;
+/* ── Diecast Vault · sistema de diseño ──────────────────────────────
+   Tokens en :root (oscuro por defecto, "Midnight Pit-Lane") y tema claro
+   ("Showroom") vía prefers-color-scheme o data-theme en <html>. */
+:root {
+  --bg: #080b12;
+  --surface: #121826;
+  --surface2: #1a2232;
+  --line: #1e293b;
+  --muted: #94a3b8;
+  --ink: #f1f5f9;
+  --orange: #ff5500;
+  --orange-2: #ff7b00;
+  --blue: #00d2ff;
+  --ok: #22c55e;
+  --danger: #ef4444;
+  --shadow: 0 10px 30px -12px rgb(0 0 0 / .7);
+  color-scheme: dark;
 }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f4f5f7;
+    --surface: #ffffff;
+    --surface2: #eef0f4;
+    --line: #dde1e8;
+    --muted: #5b6474;
+    --ink: #0b1220;
+    --blue: #0284c7;
+    --ok: #15803d;
+    --shadow: 0 10px 30px -14px rgb(15 23 42 / .25);
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --surface2: #eef0f4;
+  --line: #dde1e8;
+  --muted: #5b6474;
+  --ink: #0b1220;
+  --blue: #0284c7;
+  --ok: #15803d;
+  --shadow: 0 10px 30px -14px rgb(15 23 42 / .25);
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface2: var(--surface2);
+  --color-line: var(--line);
+  --color-muted: var(--muted);
+  --color-ink: var(--ink);
+  --color-orange: var(--orange);
+  --color-orange-soft: var(--orange-2);
+  --color-blue: var(--blue);
+  --color-ok: var(--ok);
+  --color-danger: var(--danger);
+  --font-display: "Chakra Petch", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --animate-shimmer: shimmer 2.6s linear infinite;
+  --animate-rise: rise .28s cubic-bezier(.2,.8,.2,1) both;
+}
+
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes pulse-bg { 50% { opacity: .55; } }
 
 html, body, #root { min-height: 100%; }
 body {
   margin: 0;
-  background: var(--color-bg);
-  color: var(--color-ink);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
 }
 input, select, textarea, button { font: inherit; }
+h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -.01em; }
 
 @layer components {
-.field {
-  @apply w-full rounded-xl border border-line bg-surface2 px-3 py-3 text-base text-ink placeholder:text-muted/70 outline-none focus:border-blue focus:ring-2 focus:ring-blue/30;
-}
-.label { @apply mb-1 block text-sm font-medium text-muted; }
-.btn {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 font-semibold transition active:scale-[.98] disabled:opacity-50 disabled:pointer-events-none;
-}
-.btn-primary { @apply bg-orange text-black hover:bg-orange-soft; }
-.btn-secondary { @apply border border-line bg-surface2 text-ink hover:border-blue; }
-.btn-danger { @apply border border-danger/50 bg-danger/10 text-danger; }
-.card { @apply rounded-2xl border border-line bg-surface; }
+  .field {
+    @apply w-full rounded-xl border border-line bg-surface2 px-3 py-3 text-base text-ink placeholder:text-muted/70 outline-none transition focus:border-orange focus:ring-2 focus:ring-orange/25;
+  }
+  .label { @apply mb-1 block text-sm font-semibold text-muted; }
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 font-semibold transition active:scale-95 disabled:opacity-50 disabled:pointer-events-none;
+  }
+  .btn-primary { @apply text-white; background: linear-gradient(135deg, var(--orange), var(--orange-2)); box-shadow: 0 8px 20px -10px var(--orange); }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-secondary { @apply border border-line bg-surface2 text-ink hover:border-orange/60; }
+  .btn-danger { @apply border border-danger/50 bg-danger/10 text-danger; }
+  .card { @apply rounded-2xl border border-line bg-surface; box-shadow: var(--shadow); }
+  .skeleton { @apply rounded-lg bg-surface2; animation: pulse-bg 1.4s ease-in-out infinite; }
+  /* Encabezado con cuadrícula técnica sutil */
+  .grid-bg {
+    background-image:
+      linear-gradient(color-mix(in srgb, var(--line) 55%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--line) 55%, transparent) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  .text-gradient { background: linear-gradient(135deg, var(--orange-2), var(--orange)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 }
 
 /* Quitar la X nativa de type=search (ya hay un botón propio) */
 input[type='search']::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* ── Animaciones de la app ─────────────────────────────── */
+@keyframes pill-in { from { opacity: 0; transform: translateY(10px) scale(.92); } to { opacity: 1; transform: none; } }
+@keyframes pill-done { 0% { transform: scale(.7); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+@keyframes shake { 0%, 100% { transform: none; } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+@keyframes spark {
+  from { opacity: 1; transform: translate(-50%, -50%) rotate(var(--a)) translateY(0); }
+  to { opacity: 0; transform: translate(-50%, -50%) rotate(var(--a)) translateY(-34px) scale(.4); }
+}
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes wave-up { from { transform: translateY(105%); } to { transform: translateY(-105%); } }
+@keyframes float-soft { 50% { transform: translateY(-6px) rotate(-1.5deg); } }
+@theme inline {
+  --animate-pill-in: pill-in .28s cubic-bezier(.2,.8,.2,1) both;
+  --animate-pill-done: pill-done .38s cubic-bezier(.2,.8,.2,1) both;
+  --animate-shake: shake .4s ease-in-out;
+  --animate-spark: spark .6s ease-out both;
+  --animate-page-in: page-in .26s cubic-bezier(.2,.8,.2,1) both;
+  --animate-wave: wave-up .7s cubic-bezier(.65,0,.35,1) both;
+  --animate-float: float-soft 4s ease-in-out infinite;
+}
+
+/* Transición de la foto entre tarjeta y detalle (View Transitions) */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }
+::view-transition-group(*) { animation-duration: .32s; animation-timing-function: cubic-bezier(.2,.8,.2,1); }

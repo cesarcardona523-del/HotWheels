@@ -423,3 +423,6 @@ enabled = true
 
 [functions.hw-import-image-url]
 verify_jwt = true
+
+[functions.hw-image-search]
+verify_jwt = true

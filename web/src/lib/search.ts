@@ -106,3 +106,12 @@ export function search(index: SearchIndex, query: string): SearchHit[] {
     .sort((a, b) => (a.kind === 'name' ? 0 : 1) - (b.kind === 'name' ? 0 : 1) || a.score - b.score)
   return [...codeHits, ...textHits]
 }
+
+/** Deseados pendientes que coinciden con la búsqueda (para "está en tu lista de deseados"). */
+export function searchWishlist<T extends { casting_name: string; color: string | null; mini_collection: string | null; toy_number: string | null; purchased_car_id: string | null }>(items: T[], query: string): T[] {
+  const q = query.trim()
+  if (!q) return []
+  const pending = items.filter((w) => !w.purchased_car_id)
+  const fuse = new Fuse(pending, { keys: ['casting_name', 'toy_number', 'mini_collection', 'color'], threshold: 0.35, ignoreLocation: true })
+  return fuse.search(q).map((r) => r.item)
+}

@@ -59,7 +59,7 @@ export function Collections() {
           )}
         </>
       )}
-      <p className="pt-4 text-center text-xs text-muted">App personal de colección. No está afiliada a Mattel ni a Hot Wheels®, marcas registradas de Mattel, Inc.</p>
+      <p className="pt-4 text-center text-xs text-muted">Diecast Vault es una app personal de colección. Las marcas de juguetes y vehículos mencionadas pertenecen a sus respectivos dueños.</p>
     </div>
   )
 }

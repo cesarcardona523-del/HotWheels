@@ -1,6 +1,11 @@
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { History, ScanBarcode } from 'lucide-react'
+import { Scanner } from '../components/Scanner'
+import { vibrate } from '../lib/visual'
+import { useOnline } from '../lib/hooks'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { fetchDuplicates, useBrands, useCars, useInvalidateCars, useLines, useSignedUrls } from '../lib/data'
+import { fetchDuplicates, useBrands, useCars, useInvalidateCars, useLines, useSignedUrls, useWishlist } from '../lib/data'
+import { useQueryClient } from '@tanstack/react-query'
 import { useCollection } from '../context/CollectionContext'
 import { saveCarImage, type PendingImage } from '../lib/images'
 import { errorMessage, supabase } from '../lib/supabase'
@@ -24,6 +29,27 @@ export function CarForm() {
   const carId = useMemo(() => id ?? crypto.randomUUID(), [id])
 
   const [form, setForm] = useState<CarInput>(() => ({ ...EMPTY_CAR, casting_name: params.get('nombre') ?? '' }))
+  // Búsqueda de imagen: siempre incluye la marca del juguete para no traer fotos de autos reales u otras marcas.
+  // Si no se eligió marca (o es Fantasía/Otra), se agrega "diecast 1:64".
+  const toyBrand = brands.data?.find((b) => b.id === form.brand_id)?.name
+  const brandTerm = toyBrand && !/fantas|otra/i.test(toyBrand) ? toyBrand : 'diecast 1:64'
+  const imageQuery = form.casting_name.trim() ? [brandTerm, form.casting_name.trim(), form.year, form.color].filter(Boolean).join(' ') : ''
+  const [scanning, setScanning] = useState(false)
+  const online = useOnline()
+  const qc = useQueryClient()
+  // "Ya lo compré" desde deseados: /nuevo?deseo=<id> precarga los datos básicos.
+  const wishId = id ? null : params.get('deseo')
+  const wishlist = useWishlist()
+  const wish = wishId ? wishlist.data?.find((w) => w.id === wishId) : undefined
+  const [wishLoaded, setWishLoaded] = useState(false)
+  useEffect(() => {
+    if (!wish || wishLoaded) return
+    setWishLoaded(true)
+    setForm((f) => ({ ...f, is_real: false, casting_name: wish.casting_name, year: wish.year, color: wish.color,
+      mini_collection: wish.mini_collection, toy_number: wish.toy_number, brand_id: wish.brand_id, line_id: wish.line_id }))
+  }, [wish, wishLoaded])
+  const last = id ? null : readLast()
+  const onScan = useCallback((code: string) => { setScanning(false); setForm((f) => ({ ...f, barcode: code })) }, [])
   const [loadedId, setLoadedId] = useState<string | null>(null)
   const [front, setFront] = useState<PendingImage | null>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -35,6 +61,7 @@ export function CarForm() {
     if (existing && loadedId !== existing.id) {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { id: _i, collection_id: _c, created_by: _cb, updated_by: _ub, created_at: _ca, updated_at: _ua, car_images: _im, ...rest } = existing
+      delete (rest as Record<string, unknown>).norm_key // columna calculada por la base de datos
       setForm(rest)
       setLoadedId(existing.id)
     }
@@ -100,6 +127,8 @@ export function CarForm() {
       variant: trimOrNull(form.variant), store: trimOrNull(form.store), city: trimOrNull(form.city), notes: trimOrNull(form.notes),
       variant_confirmed: form.variant_confirmed || confirmVariant,
     }
+    // Columnas que calcula la base de datos: nunca se envían.
+    delete (clean as Record<string, unknown>).norm_key
     const e = validate(clean)
     setErrors(e)
     if (Object.values(e).some(Boolean)) return
@@ -119,6 +148,12 @@ export function CarForm() {
         throw res.error
       }
       setDups(null)
+      vibrate(50)
+      writeLast(clean)
+      if (wishId) {
+        await supabase.from('hw_wishlist_items').update({ purchased_car_id: carId }).eq('id', wishId)
+        qc.invalidateQueries({ queryKey: ['wishlist', current.id] })
+      }
       const imgErrors: string[] = []
       for (const p of [front]) {
         if (!p) continue
@@ -142,7 +177,14 @@ export function CarForm() {
 
   return (
     <form onSubmit={onSubmit} className="mx-auto max-w-3xl space-y-4" noValidate>
-      <PageHeader title={id ? 'Editar carro' : 'Agregar carro'} />
+      <PageHeader kicker={wish ? 'Desde tu lista de deseados' : undefined} title={id ? 'Editar carro' : 'Agregar carro'}
+        right={last && !wish && (
+          <button type="button" className="btn btn-secondary !min-h-10 text-sm" title="Copia año, tipo, marca, serie, totales y grupo del último carro"
+            onClick={() => setForm((f) => ({ ...f, ...last, casting_name: last.is_real ? [last.real_maker, f.real_model].filter(Boolean).join(' ') : f.casting_name }))}>
+            <History size={16} /> Repetir último
+          </button>
+        )} />
+      {scanning && <Scanner onResult={onScan} onClose={() => setScanning(false)} />}
 
       {/* 1. Año */}
       <div className="card space-y-4 p-4">
@@ -214,7 +256,8 @@ export function CarForm() {
 
       <div className="sm:max-w-sm">
         <ImagePicker side="front" collectionId={current.id} carId={carId} existing={existing?.car_images.find((i) => i.side === 'front')}
-          existingUrls={imgUrls.data} pending={front} onChange={setFront} />
+          existingUrls={imgUrls.data} pending={front} onChange={setFront}
+          searchQuery={imageQuery} />
       </div>
 
       <Section title="Más detalles (opcional)">
@@ -247,7 +290,12 @@ export function CarForm() {
         </div>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Toy number"><input className="field" value={form.toy_number ?? ''} onChange={(e) => set('toy_number', e.target.value)} placeholder="HKG12" /></Field>
-          <Field label="Código de barras"><input className="field" inputMode="numeric" value={form.barcode ?? ''} onChange={(e) => set('barcode', e.target.value)} /></Field>
+          <Field label="Código de barras">
+            <div className="flex gap-1.5">
+              <input className="field" inputMode="numeric" value={form.barcode ?? ''} onChange={(e) => set('barcode', e.target.value)} />
+              <button type="button" className="btn btn-secondary shrink-0 !px-3" aria-label="Escanear código de barras" onClick={() => setScanning(true)}><ScanBarcode size={20} /></button>
+            </div>
+          </Field>
           <Field label={`Precio (${current.currency})`} error={errors.price_paid}>
             <input className="field" type="number" inputMode="decimal" min={0} value={form.price_paid ?? ''} onChange={(e) => set('price_paid', num(e.target.value))} />
           </Field>
@@ -262,7 +310,7 @@ export function CarForm() {
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur md:sticky md:-mx-4 md:rounded-t-2xl">
         <div className="mx-auto flex max-w-3xl gap-2">
           <button type="button" className="btn btn-secondary" onClick={() => nav(-1)}>Cancelar</button>
-          <button className="btn btn-primary flex-1" disabled={saving}>{saving ? 'Guardando…' : 'Guardar'}</button>
+          <button className="btn btn-primary flex-1" disabled={saving || !online}>{!online ? 'Sin conexión' : saving ? 'Guardando…' : 'Guardar'}</button>
         </div>
       </div>
 
@@ -330,4 +378,16 @@ function NumberOf({ label, n, total, onN, onTotal, error, placeholder }: {
       {error && <p className="mt-1 text-sm text-danger" role="alert">{error}</p>}
     </div>
   )
+}
+
+// Datos que suelen repetirse al cargar una tanda de carros del mismo año/serie.
+const LAST_KEY = 'dv.lastCar'
+type LastCar = Pick<CarInput, 'year' | 'is_real' | 'real_maker' | 'mini_collection' | 'mini_total' | 'series_total' | 'user_group' | 'brand_id' | 'line_id'>
+function readLast(): LastCar | null {
+  try { const v = localStorage.getItem(LAST_KEY); return v ? (JSON.parse(v) as LastCar) : null } catch { return null }
+}
+function writeLast(c: CarInput) {
+  const v: LastCar = { year: c.year, is_real: c.is_real, real_maker: c.real_maker, mini_collection: c.mini_collection, mini_total: c.mini_total,
+    series_total: c.series_total, user_group: c.user_group, brand_id: c.brand_id, line_id: c.line_id }
+  try { localStorage.setItem(LAST_KEY, JSON.stringify(v)) } catch { /* sin almacenamiento */ }
 }

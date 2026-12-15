@@ -91,3 +91,22 @@ export const EMPTY_CAR: CarInput = {
   color: null, variant: null, condition: null, is_th: false, is_sth: false, price_paid: null,
   store: null, city: null, purchased_at: null, notes: null, variant_confirmed: false,
 }
+
+export interface WishItem {
+  id: string
+  collection_id: string
+  casting_name: string
+  brand_id: string | null
+  line_id: string | null
+  year: number | null
+  color: string | null
+  mini_collection: string | null
+  toy_number: string | null
+  priority: 1 | 2 | 3
+  link: string | null
+  notes: string | null
+  purchased_car_id: string | null
+  created_by: string | null
+  created_at: string
+}
+export const PRIORITY_LABEL: Record<1 | 2 | 3, string> = { 1: 'Alta', 2: 'Media', 3: 'Baja' }

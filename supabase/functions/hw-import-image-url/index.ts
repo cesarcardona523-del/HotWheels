@@ -3,6 +3,16 @@
 // almacenamiento (rol editor o dueño) se aplican igual que desde la app.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
+// Clave pública: la nueva (sb_publishable_) si existe; la heredada "anon" solo como respaldo.
+function publicKey(): string {
+  try {
+    const keys = JSON.parse(Deno.env.get('SUPABASE_PUBLISHABLE_KEYS') ?? '{}') as Record<string, string>
+    const k = keys.default ?? Object.values(keys)[0]
+    if (k) return k
+  } catch { /* formato inesperado */ }
+  return Deno.env.get('SUPABASE_ANON_KEY')!
+}
+
 const MAX_BYTES = 5 * 1024 * 1024
 const MAX_REDIRECTS = 3
 const TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }
@@ -96,7 +106,7 @@ Deno.serve(async (req) => {
 
   const auth = req.headers.get('Authorization')
   if (!auth) return json({ error: 'No autenticado' }, 401)
-  const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {
+  const supabase = createClient(Deno.env.get('SUPABASE_URL')!, publicKey(), {
     global: { headers: { Authorization: auth } },
   })
   const { data: { user } } = await supabase.auth.getUser()

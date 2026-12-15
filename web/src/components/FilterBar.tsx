@@ -1,3 +1,4 @@
+import { SlidersHorizontal } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import type { Car, Condition, NamedItem } from '../lib/types'
 import { CONDITION_LABEL } from '../lib/types'
@@ -36,7 +37,7 @@ export function FilterBar({ filters, onChange, cars, brands, lines }: {
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => setOpen(true)}
           className={`btn !min-h-10 !px-3 text-sm ${active ? 'btn-primary' : 'btn-secondary'}`}>
-          ⚙︎ Filtros{active ? ` (${active})` : ''}
+          <SlidersHorizontal size={16} /> Filtros{active ? ` (${active})` : ''}
         </button>
         {chips.map((c) => (
           <button key={c.label} type="button" onClick={c.clear} aria-label={`Quitar filtro ${c.label}`}

@@ -96,3 +96,18 @@ export async function fetchDuplicates(collectionId: string, input: Pick<CarInput
 export function frontImage(car: Car) {
   return car.car_images?.find((i) => i.side === 'front') ?? car.car_images?.[0] ?? null
 }
+
+export function useWishlist() {
+  const { current } = useCollection()
+  return useQuery({
+    queryKey: ['wishlist', current?.id],
+    enabled: !!current,
+    staleTime: 30_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('hw_wishlist_items').select('*').eq('collection_id', current!.id)
+        .order('priority').order('created_at', { ascending: false })
+      if (error) throw error
+      return data as import('./types').WishItem[]
+    },
+  })
+}

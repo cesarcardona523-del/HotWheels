@@ -8,6 +8,9 @@ import { errorMessage, supabase } from '../lib/supabase'
 import { CONDITION_LABEL } from '../lib/types'
 import { CarImage } from '../components/CarImage'
 import { Badge, Empty, ErrorBox, Spinner } from '../components/ui'
+import { ColorDot, RarityBadge } from '../components/Rarity'
+import { rarities } from '../lib/visual'
+import { ArrowLeft, Pencil, Trash2 } from 'lucide-react'
 
 export function CarDetail() {
   const { id } = useParams()
@@ -53,13 +56,13 @@ export function CarDetail() {
 
   return (
     <div className="space-y-4">
-      <button className="text-blue" onClick={() => nav(-1)}>← Volver</button>
-      <div className="grid gap-4 md:grid-cols-2">
+      <button className="flex min-h-11 items-center gap-1 text-muted hover:text-ink" onClick={() => nav(-1)}><ArrowLeft size={18} /> Volver</button>
+      <div className="grid gap-5 md:grid-cols-[1.3fr_1fr]">
         <div className="space-y-3">
-          {images.length === 0 ? <CarImage image={null} urls={undefined} className="aspect-[4/3] rounded-2xl" /> :
+          {images.length === 0 ? <CarImage image={null} urls={undefined} className="aspect-[4/3] rounded-3xl border border-line" style={{ viewTransitionName: `car-${car.id}` }} /> :
             [...images].sort((a) => (a.side === 'front' ? -1 : 1)).map((img) => (
-              <figure key={img.id} className="card overflow-hidden">
-                <CarImage image={img} urls={urls.data} full className="aspect-[4/3] w-full" />
+              <figure key={img.id} className="card animate-rise overflow-hidden !rounded-3xl">
+                <CarImage image={img} urls={urls.data} full className="aspect-[4/3] w-full" style={img.side === 'front' ? { viewTransitionName: `car-${car.id}` } : undefined} />
                 <figcaption className="flex flex-wrap justify-between gap-2 px-3 py-2 text-xs text-muted">
                   <span>{img.side === 'front' ? 'Frente' : 'Reverso'} · {img.is_reference ? 'Imagen de referencia' : 'Foto propia'}</span>
                   {img.source_url && <a className="truncate text-blue" href={img.source_url} target="_blank" rel="noreferrer noopener">Fuente: {img.source_domain}</a>}
@@ -68,12 +71,21 @@ export function CarDetail() {
             ))}
         </div>
         <div className="space-y-3">
-          <h1 className="text-2xl font-extrabold leading-tight">{car.casting_name}</h1>
-          <div className="flex flex-wrap gap-1">
-            {car.is_sth && <Badge tone="gold">Super Treasure Hunt</Badge>}
-            {car.is_th && <Badge tone="orange">Treasure Hunt</Badge>}
+          <div>
+            {car.year && <p className="font-display text-sm font-semibold uppercase tracking-[.25em] text-orange">{car.year}{car.mini_collection ? ` · ${car.mini_collection}` : ''}</p>}
+            <h1 className="text-3xl font-bold leading-tight">{car.casting_name}</h1>
+            {car.color && <p className="mt-1 flex items-center gap-2 text-muted"><ColorDot color={car.color} className="h-3.5 w-3.5" />{car.color}</p>}
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {rarities(car, lines.data ?? []).map((r) => <RarityBadge key={r} r={r} long />)}
             {car.variant_confirmed && <Badge tone="blue">Variante confirmada</Badge>}
           </div>
+          {(car.series_number || car.mini_number) && (
+            <div className="grid grid-cols-2 gap-2">
+              {car.series_number && <Stat label="# del año" value={`${car.series_number}${car.series_total ? `/${car.series_total}` : ''}`} />}
+              {car.mini_number && <Stat label="En la serie" value={`${car.mini_number}${car.mini_total ? `/${car.mini_total}` : ''}`} />}
+            </div>
+          )}
           <dl className="card divide-y divide-line">
             {rows.filter(([, v]) => v != null && v !== '').map(([k, v]) => (
               <div key={k} className="flex gap-3 px-4 py-2.5 text-sm">
@@ -89,8 +101,8 @@ export function CarDetail() {
           {err && <p className="text-sm text-danger" role="alert">{err}</p>}
           {canEdit && (
             <div className="flex gap-2">
-              <Link to={`/carro/${car.id}/editar`} className="btn btn-primary flex-1">✏️ Editar</Link>
-              <button className="btn btn-danger" disabled={busy} onClick={remove}>Borrar</button>
+              <Link to={`/carro/${car.id}/editar`} className="btn btn-primary flex-1"><Pencil size={18} /> Editar</Link>
+              <button className="btn btn-danger" disabled={busy} onClick={remove}><Trash2 size={18} /> Borrar</button>
             </div>
           )}
         </div>
@@ -110,4 +122,13 @@ function useMembersEmails(cid: string | undefined): Record<string, string> {
     },
   })
   return Object.fromEntries((q.data ?? []).filter((m) => m.user_id).map((m) => [m.user_id, m.email]))
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="card grid-bg px-4 py-3">
+      <p className="text-xs font-semibold uppercase tracking-wider text-muted">{label}</p>
+      <p className="font-display text-2xl font-bold text-blue">{value}</p>
+    </div>
+  )
 }

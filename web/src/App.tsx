@@ -12,6 +12,8 @@ import { Collections } from './pages/Collections'
 import { Lists } from './pages/Lists'
 import { Export } from './pages/Export'
 import { FirstCollection } from './pages/FirstCollection'
+import { Wishlist } from './pages/Wishlist'
+import { Summary } from './pages/Summary'
 
 export default function App() {
   const { session, loading } = useAuth()
@@ -42,6 +44,8 @@ function Gate() {
         <Route path="colecciones" element={<Collections />} />
         <Route path="listas" element={<Lists />} />
         <Route path="exportar" element={<Export />} />
+        <Route path="deseados" element={<Wishlist />} />
+        <Route path="resumen" element={<Summary />} />
         <Route path="*" element={<Home />} />
       </Route>
     </Routes>

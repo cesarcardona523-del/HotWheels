@@ -17,6 +17,12 @@ const cars = names.map((casting_name, i) => ({
   mini_number: (i % 5) + 1, mini_total: 5, user_group: i < 3 ? 'Favoritos' : null, created_by: UID, updated_by: UID, created_at: now, updated_at: now, car_images: [],
 }))
 
+const wishlist = [
+  { casting_name: 'DEMO Toyota Supra', priority: 1, year: 2024, color: 'Naranja', mini_collection: 'HW J-Imports', purchased_car_id: null },
+  { casting_name: 'DEMO Mazda RX-7', priority: 2, year: null, color: 'Blanco', mini_collection: null, purchased_car_id: null },
+  { casting_name: "DEMO '67 Camaro", priority: 3, year: 2021, color: 'Rojo', mini_collection: null, purchased_car_id: cars[0].id },
+].map((w, i) => ({ id: `w${i}`, collection_id: CID, brand_id: null, line_id: null, toy_number: null, link: null, notes: null, created_by: UID, created_at: now, ...w }))
+
 function fakeJwt() {
   const b = (o: object) => btoa(JSON.stringify(o)).replace(/=+$/, '')
   return `${b({ alg: 'HS256' })}.${b({ sub: UID, email: 'demo@demo.test', exp: 4102444800, role: 'authenticated' })}.x`
@@ -46,6 +52,9 @@ export function installMock() {
     if (p.endsWith('/hw_brands')) return j(brands)
     if (p.endsWith('/hw_lines')) return j(lines)
     if (p.endsWith('/hw_cars')) return j(u.searchParams.get('offset') && u.searchParams.get('offset') !== '0' ? [] : cars)
+    if (p.endsWith('/hw_wishlist_items')) return j(wishlist)
+    if (p.includes('/functions/v1/hw-image-search'))
+      return j({ error: 'La búsqueda de imágenes de Google no está configurada todavía. Usa "Pegar URL".', code: 'NOT_CONFIGURED' }, 501)
     if (p.includes('/rpc/hw_find_duplicates')) return j([cars[0]])
     if (p.includes('/storage/')) return j([])
     return j([])

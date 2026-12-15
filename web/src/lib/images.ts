@@ -12,9 +12,9 @@ export function validateImageFile(file: File): string | null {
   return null
 }
 
-export async function compressImage(file: File) {
+export async function compressImage(file: File, onProgress?: (pct: number) => void) {
   const [main, thumb] = await Promise.all([
-    imageCompression(file, { maxWidthOrHeight: 1600, maxSizeMB: 0.8, fileType: 'image/webp', useWebWorker: true, initialQuality: 0.82 }),
+    imageCompression(file, { maxWidthOrHeight: 1600, maxSizeMB: 0.8, fileType: 'image/webp', useWebWorker: true, initialQuality: 0.82, onProgress }),
     imageCompression(file, { maxWidthOrHeight: 480, maxSizeMB: 0.08, fileType: 'image/webp', useWebWorker: true, initialQuality: 0.75 }),
   ])
   return { main, thumb }
@@ -25,6 +25,7 @@ export interface PendingImage {
   source: ImageSource
   isReference: boolean
   file?: File // subida desde cámara o galería
+  compressed?: { main: File; thumb: File } // ya optimizada al elegirla
   importedPath?: string // ya guardada por la Edge Function import-image-url
   sourceUrl?: string
   previewUrl: string
@@ -36,7 +37,7 @@ export async function saveCarImage(collectionId: string, carId: string, img: Pen
   let storagePath: string
   let thumbPath: string | null = null
   if (img.file) {
-    const { main, thumb } = await compressImage(img.file)
+    const { main, thumb } = img.compressed ?? await compressImage(img.file)
     storagePath = `${base}.webp`
     thumbPath = `${base}-thumb.webp`
     const up1 = await supabase.storage.from(IMAGE_BUCKET).upload(storagePath, main, { contentType: 'image/webp' })
@@ -89,4 +90,17 @@ export async function importImageFromUrl(collectionId: string, carId: string, si
 export async function removeCarStorage(paths: (string | null)[]) {
   const p = paths.filter((x): x is string => !!x)
   if (p.length) await supabase.storage.from(IMAGE_BUCKET).remove(p)
+}
+
+export interface SearchItem { url: string; thumb: string; source: string; page?: string; title?: string }
+
+/** Edge Function hw-image-search (API oficial de Google Programmable Search). */
+export async function searchImages(q: string): Promise<SearchItem[]> {
+  const { data, error } = await supabase.functions.invoke<{ items: SearchItem[] }>('hw-image-search', { body: { q } })
+  if (error) {
+    let detail = ''
+    try { detail = (await (error as { context?: Response }).context?.json())?.error ?? '' } catch { /* ignorar */ }
+    throw new Error(detail || 'La búsqueda de imágenes no está disponible. Usa “Pegar URL”.')
+  }
+  return data?.items ?? []
 }
