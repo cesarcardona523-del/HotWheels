@@ -49,7 +49,7 @@ export function FilterBar({ filters, onChange, cars, brands, lines }: {
       </div>
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-end bg-black/70 md:items-center md:justify-center" onClick={() => setOpen(false)}>
+        <div className="fixed inset-0 z-50 !m-0 flex items-end bg-black/70 md:items-center md:justify-center" onClick={() => setOpen(false)}>
           <div role="dialog" aria-modal="true" aria-labelledby="filters-title" onClick={(e) => e.stopPropagation()}
             className="max-h-[90dvh] w-full overflow-y-auto rounded-t-3xl border-t border-line bg-surface p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:max-w-md md:rounded-3xl md:border">
             <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-line md:hidden" aria-hidden />

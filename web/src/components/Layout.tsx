@@ -71,7 +71,7 @@ export function Layout() {
           </div>
         </header>
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-4 md:pb-10">
-          <div key={pathname} className="animate-page-in"><Outlet /></div>
+          <div key={pathname} className="relative animate-page-in"><Outlet /></div>
         </main>
       </div>
 

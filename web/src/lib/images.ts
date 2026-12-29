@@ -91,16 +91,3 @@ export async function removeCarStorage(paths: (string | null)[]) {
   const p = paths.filter((x): x is string => !!x)
   if (p.length) await supabase.storage.from(IMAGE_BUCKET).remove(p)
 }
-
-export interface SearchItem { url: string; thumb: string; source: string; page?: string; title?: string }
-
-/** Edge Function hw-image-search (API oficial de Google Programmable Search). */
-export async function searchImages(q: string): Promise<SearchItem[]> {
-  const { data, error } = await supabase.functions.invoke<{ items: SearchItem[] }>('hw-image-search', { body: { q } })
-  if (error) {
-    let detail = ''
-    try { detail = (await (error as { context?: Response }).context?.json())?.error ?? '' } catch { /* ignorar */ }
-    throw new Error(detail || 'La búsqueda de imágenes no está disponible. Usa “Pegar URL”.')
-  }
-  return data?.items ?? []
-}

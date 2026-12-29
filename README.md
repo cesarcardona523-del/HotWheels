@@ -101,10 +101,7 @@ No fue posible levantar Supabase en esta máquina (no hay Docker) ni hay un proy
 - **Sin conexión:** los datos se guardan en IndexedDB (7 días) y las fotos en el service worker (`web/public/sw.js`, solo en producción). Sin señal se puede buscar y consultar; guardar queda deshabilitado. Al cerrar sesión se borran los datos y fotos locales.
 - **Deseados** (`/deseados`), **Resumen** (`/resumen`), **escáner de código de barras** (Inicio y formulario), **respaldo ZIP con fotos** (Exportar) y **“Repetir último”** en el formulario.
 
-### Pendiente de configurar: búsqueda de imágenes de Google
-El botón “Buscar imagen” usa la Edge Function `hw-image-search` (API oficial de Google Programmable Search). **No está configurada**: mientras falten las claves, la app muestra el aviso y ofrece “Pegar URL”.
-1. Crear un buscador en https://programmablesearchengine.google.com con búsqueda de imágenes activada → copiar el **ID (cx)**.
-2. Crear una API key de “Custom Search API” en Google Cloud.
-3. Escribir los secretos tú mismo en la terminal (no los pegues en el chat):
-   `supabase secrets set GOOGLE_CSE_KEY=... GOOGLE_CSE_CX=...`
-4. `supabase functions deploy hw-image-search`
+### Buscar imagen
+El botón abre Google Imágenes en otra pestaña con la búsqueda escrita (marca del juguete, nombre, año y color). La persona copia la dirección de la foto y la importa con “Pegar URL”. No necesita claves ni tiene costo.
+
+La Edge Function `hw-image-search` (Brave Search, requiere `BRAVE_SEARCH_KEY`) queda en el repositorio como alternativa, pero la app no la usa.

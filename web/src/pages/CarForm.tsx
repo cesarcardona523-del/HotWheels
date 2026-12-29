@@ -315,7 +315,7 @@ export function CarForm() {
       </div>
 
       {dups && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="dup-title">
+        <div className="fixed inset-0 z-50 !m-0 flex items-end justify-center bg-black/70 p-4 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="dup-title">
           <div className="card max-h-[85dvh] w-full max-w-md overflow-y-auto border-orange p-5">
             <h2 id="dup-title" className="text-xl font-black text-orange">⚠️ Posible duplicado</h2>
             <p className="mt-1 text-sm text-muted">Ya tienes {dups.length === 1 ? 'un carro' : `${dups.length} carros`} con el mismo casting, año y color:</p>

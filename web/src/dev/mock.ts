@@ -53,8 +53,6 @@ export function installMock() {
     if (p.endsWith('/hw_lines')) return j(lines)
     if (p.endsWith('/hw_cars')) return j(u.searchParams.get('offset') && u.searchParams.get('offset') !== '0' ? [] : cars)
     if (p.endsWith('/hw_wishlist_items')) return j(wishlist)
-    if (p.includes('/functions/v1/hw-image-search'))
-      return j({ error: 'La búsqueda de imágenes de Google no está configurada todavía. Usa "Pegar URL".', code: 'NOT_CONFIGURED' }, 501)
     if (p.includes('/rpc/hw_find_duplicates')) return j([cars[0]])
     if (p.includes('/storage/')) return j([])
     return j([])

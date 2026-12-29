@@ -55,7 +55,7 @@ export function Login() {
           </svg>
         )}
         {step === 'email' ? (
-          <form key="email" onSubmit={sendCode} className="card animate-page-in space-y-4 p-5" style={{ animationDelay: waves ? '280ms' : '0ms' }}>
+          <form key="email" onSubmit={sendCode} className="card relative animate-page-in space-y-4 p-5" style={{ animationDelay: waves ? '280ms' : '0ms' }}>
             <div>
               <label className="label" htmlFor="email">Correo electrónico</label>
               <input id="email" className="field" type="email" inputMode="email" autoComplete="email" autoFocus
@@ -66,7 +66,7 @@ export function Login() {
             <p className="text-xs text-muted">Sin contraseña. Te enviaremos un código (y un enlace) a tu correo.</p>
           </form>
         ) : (
-          <form key="code" onSubmit={verify} className="card animate-page-in space-y-4 p-5" style={{ animationDelay: '280ms' }}>
+          <form key="code" onSubmit={verify} className="card relative animate-page-in space-y-4 p-5" style={{ animationDelay: '280ms' }}>
             <p className="text-sm text-muted">Enviamos un código a <b className="text-ink">{email}</b>. Escríbelo aquí o abre el enlace del correo en este mismo navegador.</p>
             <div>
               <label className="label" htmlFor="code">Código</label>

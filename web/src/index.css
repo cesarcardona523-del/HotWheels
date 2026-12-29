@@ -118,7 +118,9 @@ input[type='search']::-webkit-search-cancel-button { -webkit-appearance: none; a
   from { opacity: 1; transform: translate(-50%, -50%) rotate(var(--a)) translateY(0); }
   to { opacity: 0; transform: translate(-50%, -50%) rotate(var(--a)) translateY(-34px) scale(.4); }
 }
-@keyframes page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+/* Sin transform a propósito: un transform (aun animado) ancla los position:fixed de adentro
+   (barra Guardar, escáner, filtros) a la página y no a la pantalla. */
+@keyframes page-in { from { opacity: 0; top: 8px; } to { opacity: 1; top: 0; } }
 @keyframes wave-up { from { transform: translateY(105%); } to { transform: translateY(-105%); } }
 @keyframes float-soft { 50% { transform: translateY(-6px) rotate(-1.5deg); } }
 @theme inline {
@@ -126,7 +128,7 @@ input[type='search']::-webkit-search-cancel-button { -webkit-appearance: none; a
   --animate-pill-done: pill-done .38s cubic-bezier(.2,.8,.2,1) both;
   --animate-shake: shake .4s ease-in-out;
   --animate-spark: spark .6s ease-out both;
-  --animate-page-in: page-in .26s cubic-bezier(.2,.8,.2,1) both;
+  --animate-page-in: page-in .26s cubic-bezier(.2,.8,.2,1) backwards;
   --animate-wave: wave-up .7s cubic-bezier(.65,0,.35,1) both;
   --animate-float: float-soft 4s ease-in-out infinite;
 }

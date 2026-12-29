@@ -71,7 +71,7 @@ export function Scanner({ onResult, onClose }: { onResult: (code: string) => voi
   }, [onResult])
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-black" role="dialog" aria-modal="true" aria-label="Escanear código de barras">
+    <div className="fixed inset-0 z-50 !m-0 flex flex-col bg-black" role="dialog" aria-modal="true" aria-label="Escanear código de barras">
       <div className="flex items-center justify-between px-4 pb-2 pt-[calc(.75rem+env(safe-area-inset-top))] text-white">
         <span className="flex items-center gap-2 font-display font-bold"><ScanBarcode size={20} /> Escanear código</span>
         <button className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10" aria-label="Cerrar" onClick={onClose}><X /></button>

@@ -1,12 +1,12 @@
 import { useRef, useState } from 'react'
-import { compressImage, importImageFromUrl, searchImages, validateImageFile, type PendingImage, type SearchItem } from '../lib/images'
+import { compressImage, importImageFromUrl, validateImageFile, type PendingImage } from '../lib/images'
 import { UploadPill, type UploadState } from './UploadPill'
 import { vibrate } from '../lib/visual'
 import type { CarImage as Img, ImageSide } from '../lib/types'
 import { CarImage } from './CarImage'
 import { Camera, Link2, ImageSearch } from './icons'
 
-/** Dos formas activas en Etapa 1: subir archivo y pegar URL. "Buscar imagen" (Google) llega en Etapa 2. */
+/** Tres formas de poner la foto: cámara/galería, pegar URL y "Buscar imagen", que abre Google Imágenes para copiar la dirección. */
 export function ImagePicker({ side, collectionId, carId, existing, existingUrls, pending, onChange, searchQuery = '' }: {
   side: ImageSide
   collectionId: string
@@ -18,8 +18,8 @@ export function ImagePicker({ side, collectionId, carId, existing, existingUrls,
   searchQuery?: string
 }) {
   const fileRef = useRef<HTMLInputElement>(null)
-  const [mode, setMode] = useState<'none' | 'url' | 'google'>('none')
-  const [results, setResults] = useState<SearchItem[] | null>(null)
+  const [mode, setMode] = useState<'none' | 'url'>('none')
+  const [fromGoogle, setFromGoogle] = useState(false)
   const [url, setUrl] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
@@ -63,25 +63,13 @@ export function ImagePicker({ side, collectionId, carId, existing, existingUrls,
     run()
   }
 
-  async function onGoogle() {
-    setErr(null); setResults(null)
-    if (searchQuery.trim().length < 2) return setErr('Escribe primero el nombre o la marca y línea del carro.')
-    setMode('google'); setBusy(true)
-    try { setResults(await searchImages(searchQuery)) }
-    catch (e) { setErr(e instanceof Error ? e.message : 'No se pudo buscar.'); setMode('none') }
-    finally { setBusy(false) }
-  }
-
-  async function pick(item: SearchItem) {
-    setErr(null); setBusy(true); setMode('none')
-    try {
-      const path = await withFakeProgress(`Importando de ${item.source || host(item.url)}…`, item.thumb, () => importImageFromUrl(collectionId, carId, side, item.url))
-      onChange({ side, source: 'google', isReference: true, importedPath: path, sourceUrl: item.page ?? item.url, previewUrl: item.thumb })
-      setResults(null); finish('Foto guardada')
-    } catch (e) {
-      setMode('google')
-      fail(e instanceof Error ? e.message : 'No se pudo importar', () => pick(item))
-    } finally { setBusy(false) }
+  /** Abre Google Imágenes en otra pestaña con la búsqueda escrita y deja listo el campo para pegar la dirección. */
+  function onGoogle() {
+    setErr(null)
+    const q = searchQuery.trim()
+    if (q.length < 2) return setErr('Escribe primero el nombre o la marca y línea del carro.')
+    window.open(`https://www.google.com/search?${new URLSearchParams({ udm: '2', q })}`, '_blank', 'noopener,noreferrer')
+    setFromGoogle(true); setMode('url')
   }
 
   async function onImport() {
@@ -122,30 +110,20 @@ export function ImagePicker({ side, collectionId, carId, existing, existingUrls,
       <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = '' }} />
       <div className="grid grid-cols-3 gap-2">
         <button type="button" className="btn btn-secondary min-h-14 !flex-col !gap-0 !px-1 text-xs" onClick={() => fileRef.current?.click()}><Camera size={20} aria-hidden />Cámara / galería</button>
-        <button type="button" className="btn btn-secondary min-h-14 !flex-col !gap-0 !px-1 text-xs" onClick={() => setMode(mode === 'url' ? 'none' : 'url')}><Link2 size={20} aria-hidden />Pegar URL</button>
+        <button type="button" className="btn btn-secondary min-h-14 !flex-col !gap-0 !px-1 text-xs" onClick={() => { setFromGoogle(false); setMode(mode === 'url' ? 'none' : 'url') }}><Link2 size={20} aria-hidden />Pegar URL</button>
         <button type="button" className="btn btn-secondary min-h-14 !flex-col !gap-0 !px-1 text-xs" disabled={busy} onClick={onGoogle}><ImageSearch size={20} aria-hidden />Buscar imagen</button>
       </div>
       {mode === 'url' && (
-        <div className="flex gap-2">
-          <input className="field" inputMode="url" placeholder="https://…/imagen.jpg" value={url} onChange={(e) => setUrl(e.target.value)} />
-          <button type="button" className="btn btn-primary shrink-0" disabled={busy || !url} onClick={onImport}>{busy ? '…' : 'Importar'}</button>
-        </div>
-      )}
-      {mode === 'google' && (
         <div className="space-y-2">
-          <p className="text-xs text-muted">Resultados de Google para “{searchQuery}”. Toca una imagen para usarla como referencia.</p>
-          {busy && !results && <div className="grid grid-cols-3 gap-2">{Array.from({ length: 6 }, (_, i) => <div key={i} className="skeleton aspect-square" />)}</div>}
-          {results?.length === 0 && <p className="text-sm text-muted">Sin resultados. Prueba con otro nombre o usa “Pegar URL”.</p>}
-          {results && results.length > 0 && (
-            <div className="grid grid-cols-3 gap-2">
-              {results.map((r) => (
-                <button key={r.url} type="button" disabled={busy} onClick={() => pick(r)} className="overflow-hidden rounded-xl border border-line bg-surface2 text-left active:scale-95">
-                  <img src={r.thumb} alt="" loading="lazy" referrerPolicy="no-referrer" className="aspect-square w-full object-cover" />
-                  <span className="block truncate px-1.5 py-1 text-[10px] text-muted">{r.source}</span>
-                </button>
-              ))}
-            </div>
+          {fromGoogle && (
+            <p className="text-xs text-muted">
+              En Google, toca la foto para abrirla, mantenla presionada y elige <b>Copiar dirección de la imagen</b>. Luego vuelve y pégala aquí.
+            </p>
           )}
+          <div className="flex gap-2">
+            <input className="field" inputMode="url" aria-label="Dirección de la imagen" placeholder="https://…/imagen.jpg" value={url} onChange={(e) => setUrl(e.target.value)} />
+            <button type="button" className="btn btn-primary shrink-0" disabled={busy || !url} onClick={onImport}>{busy ? '…' : 'Importar'}</button>
+          </div>
         </div>
       )}
       {err && <p className="text-sm text-danger" role="alert">{err}</p>}
