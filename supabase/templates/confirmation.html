@@ -3,43 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="dark light">
-<title>Bienvenido a Diecast Vault</title>
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>Confirma tu correo</title>
 </head>
-<body style="margin:0;padding:0;background:#080b12;">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Tu código de acceso es {{ .Token }}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#080b12;">
-<tr><td align="center" style="padding:32px 16px;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:460px;background:#121826;border:1px solid #1e293b;border-radius:20px;">
-    <tr><td style="height:6px;background:#ff5500;background-image:linear-gradient(90deg,#ff5500,#ff7b00);border-radius:20px 20px 0 0;font-size:0;line-height:0;">&nbsp;</td></tr>
-    <tr><td style="padding:28px 28px 8px;font-family:Arial,Helvetica,sans-serif;">
-      <div style="font-size:22px;font-weight:800;letter-spacing:.5px;color:#f1f5f9;text-transform:uppercase;">Diecast <span style="color:#ff7b00;">Vault</span></div>
-      <div style="font-size:10px;letter-spacing:3px;color:#94a3b8;text-transform:uppercase;margin-top:4px;">Colección a escala</div>
-    </td></tr>
-    <tr><td style="padding:16px 28px 0;font-family:Arial,Helvetica,sans-serif;color:#cbd5e1;font-size:15px;line-height:22px;">
-      <h1 style="margin:0 0 8px;font-size:20px;color:#f1f5f9;">Bienvenido a Diecast Vault</h1>
-      <p style="margin:0;">Confirma tu correo para empezar a armar tu garaje.</p>
-    </td></tr>
-    <tr><td style="padding:20px 28px 4px;">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#080b12;border:1px solid #1e293b;border-radius:14px;">
-        <tr><td align="center" style="padding:18px 8px 6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:3px;color:#94a3b8;text-transform:uppercase;">Tu código</td></tr>
-        <tr><td align="center" style="padding:0 8px 18px;font-family:'Courier New',Courier,monospace;font-size:34px;font-weight:700;letter-spacing:8px;color:#00d2ff;">{{ .Token }}</td></tr>
+<body style="margin:0;padding:0;background:#e9ecf1;">
+{{ if eq .RedirectTo "https://diecast-vault-dusky.vercel.app" "https://diecast-vault-dusky.vercel.app/" "http://localhost:5173" "http://localhost:5173/" }}
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Tu código es {{ .Token }}. Abre tu garaje y mira tu colección.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e9ecf1;"><tr><td align="center" style="padding:28px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:22px;overflow:hidden;">
+  <tr><td align="center" bgcolor="#0b1120" style="background:#0b1120;background-image:radial-gradient(circle at 50% 30%,#3a1c12 0%,#0b1120 62%);padding:34px 24px 26px;">
+    <img src="https://diecast-vault-dusky.vercel.app/icon-192.png" width="104" height="104" alt="" style="display:block;width:104px;height:104px;border:0;border-radius:26px;">
+    <div style="font-family:'Chakra Petch','Avenir Next','Segoe UI',Arial,Helvetica,sans-serif;font-size:30px;line-height:34px;font-weight:800;letter-spacing:1px;color:#ffffff;text-transform:uppercase;padding-top:16px;">Diecast <span style="color:#ff7b00;">Vault</span></div>
+    <div style="font-family:'Chakra Petch','Avenir Next','Segoe UI',Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:4px;color:#94a3b8;text-transform:uppercase;padding-top:6px;">Tu garaje de autos a escala</div>
+  </td></tr>
+  <tr><td style="height:5px;font-size:0;line-height:0;background:#ff5500;background-image:linear-gradient(90deg,#ff3d00,#ff8a00);">&nbsp;</td></tr>
+  <tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="table-layout:fixed;"><tr><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#ffffff;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#0b1120;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#ffffff;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#0b1120;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#ffffff;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#0b1120;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#ffffff;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#0b1120;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#ffffff;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#0b1120;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#ffffff;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#0b1120;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#ffffff;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#0b1120;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#ffffff;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#0b1120;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#ffffff;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#0b1120;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#ffffff;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#0b1120;">&nbsp;</td></tr><tr><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#0b1120;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#ffffff;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#0b1120;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#ffffff;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#0b1120;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#ffffff;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#0b1120;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#ffffff;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#0b1120;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#ffffff;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#0b1120;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#ffffff;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#0b1120;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#ffffff;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#0b1120;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#ffffff;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#0b1120;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#ffffff;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#0b1120;">&nbsp;</td><td width="5%" height="7" style="height:7px;font-size:0;line-height:0;background:#ffffff;">&nbsp;</td></tr></table></td></tr>
+  <tr><td align="center" style="padding:30px 28px 0;font-family:'Chakra Petch','Avenir Next','Segoe UI',Arial,Helvetica,sans-serif;">
+    <h1 style="margin:0;font-size:25px;line-height:31px;color:#0b1120;">¡Bienvenido a tu garaje!</h1>
+    <p style="margin:10px 0 0;font-size:16px;line-height:24px;color:#475569;">Confirma tu correo con este código y empieza a guardar tus carros.</p>
+  </td></tr>
+  <tr><td align="center" style="padding:24px 20px 0;">
+    <table role="presentation" cellpadding="0" cellspacing="0" style="background:#0b1120;border-radius:16px;"><tr><td style="padding:5px;">
+      <table role="presentation" cellpadding="0" cellspacing="0" style="border:2px solid #ff7b00;border-radius:12px;">
+        <tr><td align="center" style="padding:11px 24px 0;font-family:'Chakra Petch','Avenir Next','Segoe UI',Arial,Helvetica,sans-serif;font-size:11px;font-weight:700;letter-spacing:4px;color:#ff8a00;text-transform:uppercase;">Tu código</td></tr>
+        <tr><td align="center" style="padding:4px 18px 13px 24px;font-family:'Courier New',Courier,monospace;font-size:36px;line-height:42px;font-weight:700;letter-spacing:6px;color:#ffffff;white-space:nowrap;">{{ .Token }}</td></tr>
       </table>
-    </td></tr>
-    <tr><td style="padding:8px 28px 0;font-family:Arial,Helvetica,sans-serif;color:#94a3b8;font-size:13px;line-height:19px;">
-      Escríbelo en la app. Caduca en 1 hora.
-    </td></tr>
-    <tr><td align="center" style="padding:22px 28px 6px;">
-      <a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#ff5500;background-image:linear-gradient(135deg,#ff5500,#ff7b00);color:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:700;text-decoration:none;padding:14px 28px;border-radius:12px;">Confirmar y entrar</a>
-    </td></tr>
-    <tr><td align="center" style="padding:4px 28px 24px;font-family:Arial,Helvetica,sans-serif;color:#64748b;font-size:12px;line-height:17px;">
-      El botón funciona en el mismo navegador donde pediste el acceso.<br>Si lo abres en otro, usa el código.
-    </td></tr>
-    <tr><td style="border-top:1px solid #1e293b;padding:16px 28px 24px;font-family:Arial,Helvetica,sans-serif;color:#64748b;font-size:12px;line-height:17px;">
-      Si no creaste esta cuenta, ignora este correo.
-    </td></tr>
-  </table>
-</td></tr>
+    </td></tr></table>
+  </td></tr>
+  <tr><td align="center" style="padding:14px 28px 0;font-family:'Chakra Petch','Avenir Next','Segoe UI',Arial,Helvetica,sans-serif;font-size:14px;line-height:21px;color:#64748b;">Cópialo y escríbelo en la app. Sirve una sola vez.</td></tr>
+  <tr><td align="center" style="padding:26px 28px 0;">
+    <a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#e84a00;background-image:linear-gradient(135deg,#e03f00,#f06400);color:#ffffff;font-family:'Chakra Petch','Avenir Next','Segoe UI',Arial,Helvetica,sans-serif;font-size:17px;font-weight:700;text-decoration:none;padding:16px 34px;border-radius:14px;">Estrenar mi garaje</a>
+  </td></tr>
+  <tr><td align="center" style="padding:12px 28px 30px;font-family:'Chakra Petch','Avenir Next','Segoe UI',Arial,Helvetica,sans-serif;font-size:13px;line-height:19px;color:#64748b;">El botón funciona en el mismo navegador donde pediste el código.</td></tr>
+  <tr><td align="center" style="background:#f4f6f9;padding:18px 28px 22px;font-family:'Chakra Petch','Avenir Next','Segoe UI',Arial,Helvetica,sans-serif;font-size:12px;line-height:18px;color:#64748b;">¿No creaste esta cuenta? Ignora este correo y no compartas el código.</td></tr>
 </table>
+</td></tr></table>
+{{ else }}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e9ecf1;"><tr><td align="center" style="padding:28px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:18px;">
+  <tr><td align="center" style="padding:32px 28px 0;font-family:Arial,Helvetica,sans-serif;">
+    <h1 style="margin:0;font-size:22px;line-height:28px;color:#0f172a;">Confirma tu correo</h1>
+    <p style="margin:10px 0 0;font-size:15px;line-height:22px;color:#475569;">Usa este código para activar tu cuenta.</p>
+  </td></tr>
+  <tr><td align="center" style="padding:22px 20px 0;"><table role="presentation" cellpadding="0" cellspacing="0" style="background:#f1f5f9;border-radius:12px;"><tr>
+    <td align="center" style="padding:16px 18px 16px 24px;font-family:'Courier New',Courier,monospace;font-size:34px;font-weight:700;letter-spacing:6px;color:#0f172a;white-space:nowrap;">{{ .Token }}</td></tr></table></td></tr>
+  <tr><td align="center" style="padding:24px 28px 30px;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#1e40af;color:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:700;text-decoration:none;padding:14px 28px;border-radius:10px;">Confirmar mi correo</a></td></tr>
+  <tr><td align="center" style="border-top:1px solid #e2e8f0;padding:16px 28px 22px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:18px;color:#64748b;">Si no creaste esta cuenta, ignora este correo.</td></tr>
+</table>
+</td></tr></table>
+{{ end }}
 </body>
 </html>
