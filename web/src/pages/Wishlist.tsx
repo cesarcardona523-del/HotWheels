@@ -1,12 +1,14 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { CheckCircle2, ExternalLink, Heart, Plus, ShoppingBag, Trash2, X } from 'lucide-react'
+import { CheckCircle2, ExternalLink, Heart, Plus, ShoppingBag, Trash2 } from 'lucide-react'
 import { useCars, useWishlist } from '../lib/data'
 import { useCollection } from '../context/CollectionContext'
 import { errorMessage, supabase } from '../lib/supabase'
 import { search, buildIndex } from '../lib/search'
 import { PRIORITY_LABEL, type WishItem } from '../lib/types'
+import { Segmented } from '../components/Segmented'
+import { Sheet } from '../components/Sheet'
 import { Empty, ErrorBox, GridSkeleton, PageHeader } from '../components/ui'
 import { ColorDot } from '../components/Rarity'
 
@@ -47,11 +49,11 @@ export function Wishlist() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <PageHeader kicker="Por conseguir" title="Lista de deseados"
+      <PageHeader title="Deseados"
         right={canEdit && <button className="btn btn-primary" onClick={() => setAdding(true)}><Plus size={18} /> Agregar</button>} />
 
       {items.length > 0 && (
-        <div className="card grid-bg flex items-center gap-4 p-4">
+        <div className="card flex items-center gap-4 p-4">
           <div className="relative h-16 w-16 shrink-0">
             <svg viewBox="0 0 36 36" className="h-16 w-16 -rotate-90">
               <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--line)" strokeWidth="4" />
@@ -67,7 +69,9 @@ export function Wishlist() {
         </div>
       )}
 
-      {adding && <AddWish onClose={() => setAdding(false)} onSaved={() => { setAdding(false); reload() }} />}
+      <Sheet open={adding} onClose={() => setAdding(false)} title="Nuevo deseado">
+        <AddWish onSaved={() => { setAdding(false); reload() }} />
+      </Sheet>
       {err && <p className="text-sm text-danger" role="alert">{err}</p>}
 
       {list.isLoading ? <GridSkeleton n={3} /> : list.error ? <ErrorBox error={list.error} onRetry={() => list.refetch()} /> :
@@ -119,7 +123,7 @@ export function Wishlist() {
   )
 }
 
-function AddWish({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
+function AddWish({ onSaved }: { onSaved: () => void }) {
   const { current } = useCollection()
   const [f, setF] = useState({ casting_name: '', year: '', color: '', mini_collection: '', priority: 2 as 1 | 2 | 3, link: '', notes: '' })
   const [busy, setBusy] = useState(false)
@@ -144,30 +148,20 @@ function AddWish({ onClose, onSaved }: { onClose: () => void; onSaved: () => voi
   }
 
   return (
-    <form onSubmit={save} className="card animate-rise space-y-3 border-orange/40 p-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-bold">Nuevo deseado</h2>
-        <button type="button" className="flex h-11 w-11 items-center justify-center text-muted" aria-label="Cerrar" onClick={onClose}><X size={20} /></button>
+    <form onSubmit={save} className="space-y-4">
+      <div className="rows overflow-hidden rounded-2xl bg-bg">
+        <label className="row"><span className="label">Nombre *</span><input className="field" value={f.casting_name} onChange={(e) => set('casting_name', e.target.value)} placeholder="Nissan Skyline GT-R" maxLength={120} /></label>
+        <label className="row"><span className="label">Año</span><input className="field" type="number" inputMode="numeric" value={f.year} onChange={(e) => set('year', e.target.value)} /></label>
+        <label className="row"><span className="label">Color</span><input className="field" value={f.color} onChange={(e) => set('color', e.target.value)} /></label>
+        <label className="row"><span className="label">Serie</span><input className="field" value={f.mini_collection} onChange={(e) => set('mini_collection', e.target.value)} placeholder="HW Flames" /></label>
+        <label className="row"><span className="label">Enlace</span><input className="field" inputMode="url" value={f.link} onChange={(e) => set('link', e.target.value)} placeholder="https://…" /></label>
+        <label className="row"><span className="label">Notas</span><input className="field" value={f.notes} onChange={(e) => set('notes', e.target.value)} /></label>
       </div>
       <div>
-        <label className="label" htmlFor="w-name">Nombre *</label>
-        <input id="w-name" className="field" autoFocus value={f.casting_name} onChange={(e) => set('casting_name', e.target.value)} placeholder="Ej. Nissan Skyline GT-R" maxLength={120} />
+        <span className="label px-4">Prioridad</span>
+        <Segmented label="Prioridad" value={String(f.priority)} onChange={(v) => v && set('priority', Number(v))}
+          options={([1, 2, 3] as const).map((p) => [String(p), PRIORITY_LABEL[p]] as const)} />
       </div>
-      <div className="grid grid-cols-2 gap-3">
-        <div><label className="label" htmlFor="w-year">Año</label><input id="w-year" className="field" type="number" inputMode="numeric" value={f.year} onChange={(e) => set('year', e.target.value)} /></div>
-        <div><label className="label" htmlFor="w-color">Color</label><input id="w-color" className="field" value={f.color} onChange={(e) => set('color', e.target.value)} /></div>
-      </div>
-      <div><label className="label" htmlFor="w-serie">Serie</label><input id="w-serie" className="field" value={f.mini_collection} onChange={(e) => set('mini_collection', e.target.value)} placeholder="HW Flames" /></div>
-      <div>
-        <span className="label">Prioridad</span>
-        <div className="grid grid-cols-3 gap-2">
-          {([1, 2, 3] as const).map((p) => (
-            <button key={p} type="button" onClick={() => set('priority', p)} className={`btn ${f.priority === p ? 'btn-primary' : 'btn-secondary'}`}>{PRIORITY_LABEL[p]}</button>
-          ))}
-        </div>
-      </div>
-      <div><label className="label" htmlFor="w-link">Enlace (opcional)</label><input id="w-link" className="field" inputMode="url" value={f.link} onChange={(e) => set('link', e.target.value)} placeholder="https://…" /></div>
-      <div><label className="label" htmlFor="w-notes">Notas</label><input id="w-notes" className="field" value={f.notes} onChange={(e) => set('notes', e.target.value)} /></div>
       {err && <p className="text-sm text-danger" role="alert">{err}</p>}
       <button className="btn btn-primary w-full" disabled={busy || !navigator.onLine}>{!navigator.onLine ? 'Sin conexión' : busy ? 'Guardando…' : 'Guardar deseado'}</button>
     </form>

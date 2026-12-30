@@ -12,6 +12,8 @@ import { errorMessage, supabase } from '../lib/supabase'
 import { dupKey } from '../lib/normalize'
 import { CONDITION_LABEL, EMPTY_CAR, type Car, type CarInput, type Condition } from '../lib/types'
 import { ImagePicker } from '../components/ImagePicker'
+import { Segmented } from '../components/Segmented'
+import { Sheet } from '../components/Sheet'
 import { Empty, PageHeader, Spinner } from '../components/ui'
 
 type Dup = Omit<Car, 'car_images'>
@@ -187,34 +189,30 @@ export function CarForm() {
       {scanning && <Scanner onResult={onScan} onClose={() => setScanning(false)} />}
 
       {/* 1. Año */}
-      <div className="card space-y-4 p-4">
+      <div className="card rows overflow-hidden">
         <Field label="Año" error={errors.year}>
-          <input className="field text-lg" type="number" inputMode="numeric" autoFocus={!id} value={form.year ?? ''}
+          <input className="field" type="number" inputMode="numeric" autoFocus={!id} value={form.year ?? ''}
             onChange={(e) => set('year', num(e.target.value))} placeholder={String(new Date().getFullYear())} />
         </Field>
 
         {/* 2. ¿Carro real? */}
-        <div>
-          <span className="label">¿Es un carro real?</span>
-          <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="¿Es un carro real?">
-            {([[true, 'Sí, real'], [false, 'No, fantasía']] as const).map(([v, l]) => (
-              <button key={l} type="button" role="radio" aria-checked={form.is_real === v} onClick={() => set('is_real', v)}
-                className={`btn min-h-12 ${form.is_real === v ? 'btn-primary' : 'btn-secondary'}`}>{l}</button>
-            ))}
-          </div>
+        <div className="px-4 py-3">
+          <span className="mb-2 block">¿Es un carro real?</span>
+          <Segmented label="¿Es un carro real?" value={form.is_real} onChange={(v) => set('is_real', v)}
+            options={[[true, 'Sí, real'], [false, 'No, fantasía']] as const} />
           {errors.is_real && <p className="mt-1 text-sm text-danger" role="alert">{errors.is_real}</p>}
         </div>
 
         {/* 3. Real: Marca + Línea · Fantasía: Nombre */}
         {form.is_real === true && (
-          <div className="grid grid-cols-2 gap-3">
+          <>
             <Field label="Marca *" error={errors.real_maker}>
               <input className="field" list="makers" autoCapitalize="words" value={form.real_maker ?? ''} onChange={(e) => set('real_maker', e.target.value)} placeholder="Chevrolet" />
             </Field>
             <Field label="Línea *" error={errors.real_model}>
               <input className="field" list="models" autoCapitalize="words" value={form.real_model ?? ''} onChange={(e) => set('real_model', e.target.value)} placeholder="Camaro" />
             </Field>
-          </div>
+          </>
         )}
         {form.is_real === false && (
           <Field label="Nombre *" error={errors.casting_name}>
@@ -228,7 +226,7 @@ export function CarForm() {
             <Field label="Serie">
               <input className="field" list="series" value={form.mini_collection ?? ''} onChange={(e) => set('mini_collection', e.target.value)} placeholder="HW Flames" />
             </Field>
-            <NumberOf label="Número en la serie" n={form.mini_number} total={form.mini_total} error={errors.mini_number}
+            <NumberOf label="N.º en la serie" n={form.mini_number} total={form.mini_total} error={errors.mini_number}
               onN={(v) => set('mini_number', v)} onTotal={(v) => set('mini_total', v)} placeholder={['3', '10']} />
 
             {/* 5. Color */}
@@ -237,12 +235,12 @@ export function CarForm() {
             </Field>
 
             {/* 6. Grupo personal */}
-            <Field label="Grupo (tu agrupación)">
-              <input className="field" list="ugroups" value={form.user_group ?? ''} onChange={(e) => set('user_group', e.target.value)} placeholder="Ej. Muscle cars, Para regalar…" />
+            <Field label="Grupo tuyo">
+              <input className="field" list="ugroups" value={form.user_group ?? ''} onChange={(e) => set('user_group', e.target.value)} placeholder="Muscle cars" />
             </Field>
 
             {/* 7. # del año */}
-            <NumberOf label="# (número del carro en el año)" n={form.series_number} total={form.series_total} error={errors.series_number}
+            <NumberOf label="# del año" n={form.series_number} total={form.series_total} error={errors.series_number}
               onN={(v) => set('series_number', v)} onTotal={(v) => set('series_total', v)} placeholder={['5', '250']} />
           </>
         )}
@@ -261,7 +259,6 @@ export function CarForm() {
       </div>
 
       <Section title="Más detalles (opcional)">
-        <div className="grid grid-cols-2 gap-3">
           <Field label="Marca del juguete">
             <select className="field" value={form.brand_id ?? ''} onChange={(e) => set('brand_id', e.target.value || null)}>
               <option value="">—</option>{brands.data?.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
@@ -272,28 +269,21 @@ export function CarForm() {
               <option value="">—</option>{lines.data?.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
             </select>
           </Field>
-        </div>
-        <Field label="Variante (ruedas, detalles)">
-          <input className="field" value={form.variant ?? ''} onChange={(e) => set('variant', e.target.value)} />
+        <Field label="Variante">
+          <input className="field" placeholder="Ruedas, detalles" value={form.variant ?? ''} onChange={(e) => set('variant', e.target.value)} />
         </Field>
-        <Field label="Estado">
-          <div className="grid grid-cols-3 gap-2">
-            {(Object.keys(CONDITION_LABEL) as Condition[]).map((c) => (
-              <button type="button" key={c} onClick={() => set('condition', form.condition === c ? null : c)}
-                className={`btn !px-1 text-sm ${form.condition === c ? 'btn-primary' : 'btn-secondary'}`}>{CONDITION_LABEL[c]}</button>
-            ))}
-          </div>
-        </Field>
-        <div className="flex gap-6">
-          <label className="flex min-h-11 items-center gap-2"><input type="checkbox" className="h-5 w-5 accent-orange" checked={form.is_th} onChange={(e) => set('is_th', e.target.checked)} />Treasure Hunt</label>
-          <label className="flex min-h-11 items-center gap-2"><input type="checkbox" className="h-5 w-5 accent-orange" checked={form.is_sth} onChange={(e) => set('is_sth', e.target.checked)} />Super TH</label>
+        <div className="px-4 py-3">
+          <span className="mb-2 block">Estado</span>
+          <Segmented label="Estado" clearable value={form.condition} onChange={(v) => set('condition', v)}
+            options={(Object.keys(CONDITION_LABEL) as Condition[]).map((c) => [c, CONDITION_LABEL[c]] as const)} />
         </div>
-        <div className="grid grid-cols-2 gap-3">
+        <label className="row justify-between">Treasure Hunt<input type="checkbox" className="switch" checked={form.is_th} onChange={(e) => set('is_th', e.target.checked)} /></label>
+        <label className="row justify-between">Super TH<input type="checkbox" className="switch" checked={form.is_sth} onChange={(e) => set('is_sth', e.target.checked)} /></label>
           <Field label="Toy number"><input className="field" value={form.toy_number ?? ''} onChange={(e) => set('toy_number', e.target.value)} placeholder="HKG12" /></Field>
           <Field label="Código de barras">
-            <div className="flex gap-1.5">
+            <div className="flex min-w-0 flex-1 items-center gap-1.5">
               <input className="field" inputMode="numeric" value={form.barcode ?? ''} onChange={(e) => set('barcode', e.target.value)} />
-              <button type="button" className="btn btn-secondary shrink-0 !px-3" aria-label="Escanear código de barras" onClick={() => setScanning(true)}><ScanBarcode size={20} /></button>
+              <button type="button" className="btn -mr-2 shrink-0 !px-2 text-orange" aria-label="Escanear código de barras" onClick={() => setScanning(true)}><ScanBarcode size={20} /></button>
             </div>
           </Field>
           <Field label={`Precio (${current.currency})`} error={errors.price_paid}>
@@ -302,22 +292,20 @@ export function CarForm() {
           <Field label="Fecha de compra"><input className="field" type="date" value={form.purchased_at ?? ''} onChange={(e) => set('purchased_at', e.target.value || null)} /></Field>
           <Field label="Tienda"><input className="field" value={form.store ?? ''} onChange={(e) => set('store', e.target.value)} /></Field>
           <Field label="Ciudad"><input className="field" value={form.city ?? ''} onChange={(e) => set('city', e.target.value)} /></Field>
-        </div>
-        <Field label="Notas"><textarea className="field min-h-24" value={form.notes ?? ''} onChange={(e) => set('notes', e.target.value)} /></Field>
+        <Field label="Notas"><textarea rows={3} className="field" value={form.notes ?? ''} onChange={(e) => set('notes', e.target.value)} /></Field>
       </Section>
 
       {saveErr && <p className="card border-danger/40 p-3 text-sm text-danger" role="alert">{saveErr}</p>}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur md:sticky md:-mx-4 md:rounded-t-2xl">
+      <div className="fixed inset-x-0 bottom-0 z-30 glass border-t border-line px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:sticky md:-mx-4 md:rounded-t-2xl">
         <div className="mx-auto flex max-w-3xl gap-2">
           <button type="button" className="btn btn-secondary" onClick={() => nav(-1)}>Cancelar</button>
           <button className="btn btn-primary flex-1" disabled={saving || !online}>{!online ? 'Sin conexión' : saving ? 'Guardando…' : 'Guardar'}</button>
         </div>
       </div>
 
-      {dups && (
-        <div className="fixed inset-0 z-50 !m-0 flex items-end justify-center bg-black/70 p-4 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="dup-title">
-          <div className="card max-h-[85dvh] w-full max-w-md overflow-y-auto border-orange p-5">
-            <h2 id="dup-title" className="text-xl font-black text-orange">⚠️ Posible duplicado</h2>
+      <Sheet open={!!dups} onClose={() => setDups(null)} title="Posible duplicado">
+        {dups && (
+          <>
             <p className="mt-1 text-sm text-muted">Ya tienes {dups.length === 1 ? 'un carro' : `${dups.length} carros`} con el mismo casting, año y color:</p>
             <ul className="my-3 space-y-2">
               {dups.map((d) => (
@@ -332,31 +320,31 @@ export function CarForm() {
               <button type="button" className="btn btn-primary" disabled={saving} onClick={() => save(true)}>Es una variante distinta, guardar</button>
               <button type="button" className="btn btn-secondary" onClick={() => setDups(null)}>No guardar, revisar</button>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </Sheet>
     </form>
   )
 }
 
 function Section({ title, open, children }: { title: string; open?: boolean; children: ReactNode }) {
   return (
-    <details open={open} className="card group">
-      <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 font-bold">
+    <details open={open} className="card group overflow-hidden">
+      <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 font-semibold">
         {title}<span className="text-muted transition group-open:rotate-180">▾</span>
       </summary>
-      <div className="space-y-3 px-4 pb-4">{children}</div>
+      <div className="rows border-t border-line">{children}</div>
     </details>
   )
 }
 
 function Field({ label, error, children }: { label: string; error?: string; children: ReactNode }) {
   return (
-    <div>
-      <label className="label">{label}</label>
+    <label className="row">
+      <span className="label">{label}</span>
       {children}
-      {error && <p className="mt-1 text-sm text-danger" role="alert">{error}</p>}
-    </div>
+      {error && <p className="w-full pb-1 text-right text-sm text-danger" role="alert">{error}</p>}
+    </label>
   )
 }
 
@@ -366,16 +354,16 @@ function NumberOf({ label, n, total, onN, onTotal, error, placeholder }: {
 }) {
   const toNum = (v: string) => (v === '' ? null : Math.max(1, Math.trunc(Number(v))))
   return (
-    <div>
+    <div className="row">
       <span className="label">{label}</span>
-      <div className="flex items-center gap-2">
-        <input aria-label={`${label}: número`} className="field text-center" type="number" inputMode="numeric" min={1}
+      <div className="ml-auto flex items-center gap-2">
+        <input aria-label={`${label}: número`} className="field !w-12 !flex-none !text-center" type="number" inputMode="numeric" min={1}
           value={n ?? ''} onChange={(e) => onN(toNum(e.target.value))} placeholder={placeholder[0]} />
         <span className="shrink-0 text-muted">de</span>
-        <input aria-label={`${label}: total`} className="field text-center" type="number" inputMode="numeric" min={1}
+        <input aria-label={`${label}: total`} className="field !w-12 !flex-none !text-center" type="number" inputMode="numeric" min={1}
           value={total ?? ''} onChange={(e) => onTotal(toNum(e.target.value))} placeholder={placeholder[1]} />
       </div>
-      {error && <p className="mt-1 text-sm text-danger" role="alert">{error}</p>}
+      {error && <p className="w-full pb-1 text-right text-sm text-danger" role="alert">{error}</p>}
     </div>
   )
 }

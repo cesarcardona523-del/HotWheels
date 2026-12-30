@@ -16,7 +16,7 @@ export function CarCard({ car, lines, urls, index = 0 }: {
   const rs = rarities(car, lines).filter((r) => r !== 'mainline')
   return (
     <Link to={`/carro/${car.id}`} viewTransition style={{ animationDelay: `${Math.min(index, 12) * 35}ms` }}
-      className="card group flex animate-rise flex-col overflow-hidden transition hover:-translate-y-0.5 hover:border-orange/50 active:scale-[.98]">
+      className="card group flex animate-rise flex-col overflow-hidden transition duration-300 active:scale-[.97]">
       <div className="relative">
         <CarImage image={frontImage(car)} urls={urls} className="aspect-[4/3] w-full" style={{ viewTransitionName: `car-${car.id}` }} />
         {rs.length > 0 && <div className="absolute right-1.5 top-1.5 flex flex-col items-end gap-1">{rs.map((r) => <RarityBadge key={r} r={r} />)}</div>}
@@ -27,7 +27,7 @@ export function CarCard({ car, lines, urls, index = 0 }: {
         )}
       </div>
       <div className="flex flex-1 flex-col gap-1 p-2.5">
-        <h3 className="line-clamp-2 font-display text-[15px] font-bold leading-tight">{car.casting_name}</h3>
+        <h3 className="line-clamp-2 text-[15px] font-semibold leading-tight">{car.casting_name}</h3>
         <p className="truncate text-xs text-muted">{carSubtitle(car) || '—'}</p>
         {car.color && (
           <p className="mt-auto flex items-center gap-1.5 truncate pt-1 text-xs text-muted">

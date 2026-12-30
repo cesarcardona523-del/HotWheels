@@ -36,7 +36,7 @@ export function Login() {
   }
 
   return (
-    <div className="grid-bg flex min-h-dvh items-center justify-center px-4 py-[max(1rem,env(safe-area-inset-top))]">
+    <div className="flex min-h-dvh items-center justify-center px-4 py-[max(1rem,env(safe-area-inset-top))]">
       <div className="w-full max-w-sm">
         <h1 className="mb-4 animate-float"><Logo size="lg" /></h1>
         <p className="mb-6 text-muted">Tu garaje de autos a escala. Consulta en segundos si ya lo tienes y no compres repetidos.</p>

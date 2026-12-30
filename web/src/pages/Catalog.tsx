@@ -51,7 +51,7 @@ export function Catalog() {
   const total = cars.data?.length ?? 0
   return (
     <div className="space-y-3">
-      <PageHeader kicker="Tu garaje" title="Catálogo" right={<span className="text-sm text-muted">{list.length} de {total}</span>} />
+      <PageHeader title="Catálogo" right={<span className="text-sm text-muted">{list.length} de {total}</span>} />
       <div className="flex gap-2">
         <input type="search" aria-label="Filtrar por texto" className="field" placeholder="Filtrar…" value={q} onChange={(e) => setQ(e.target.value)} />
         <select aria-label="Ordenar" className="field !w-auto" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} disabled={!!q.trim()}>
@@ -59,14 +59,14 @@ export function Catalog() {
         </select>
       </div>
       {rareza && (
-        <button className="inline-flex min-h-10 items-center gap-1 rounded-full border border-orange/50 bg-orange/10 px-3 text-sm text-orange" onClick={() => setRareza(null)}>
+        <button className="inline-flex min-h-10 items-center gap-1 rounded-full bg-orange/12 px-3 text-sm text-orange" onClick={() => setRareza(null)}>
           {rareza === 'sth' ? 'Super Treasure Hunt' : 'Treasure Hunt'} ✕
         </button>
       )}
       <FilterBar filters={filters} onChange={setFilters} cars={cars.data ?? []} brands={brands.data ?? []} lines={lines.data ?? []} />
       {cars.isLoading ? <GridSkeleton /> : cars.error ? <ErrorBox error={cars.error} onRetry={() => cars.refetch()} /> :
         total === 0 ? (
-          <Empty title="Aún no hay carros" action={canEdit && <Link to="/nuevo" className="btn btn-primary">➕ Agregar carro</Link>}>
+          <Empty title="Aún no hay carros" action={canEdit && <Link to="/nuevo" className="btn btn-primary">Agregar carro</Link>}>
             {canEdit ? 'Registra tu primer carro con su foto.' : 'Cuando el dueño o un editor agregue carros, aparecerán aquí.'}
           </Empty>
         ) : list.length === 0 ? (

@@ -41,7 +41,7 @@ export function Home() {
 
   return (
     <div className="space-y-4">
-      <div className="sticky top-[calc(3.5rem+1px+env(safe-area-inset-top))] z-10 -mx-4 -mt-4 bg-bg/90 px-4 pb-3 pt-3 backdrop-blur-md">
+      <div className="sticky top-[calc(3.5rem+1px+env(safe-area-inset-top))] z-10 -mx-4 -mt-4 bg-bg px-4 pb-3 pt-2">
         <label htmlFor="q" className="sr-only">Buscar en tu colección</label>
         <div className="flex gap-2">
           <div className="relative flex-1">
@@ -71,8 +71,8 @@ export function Home() {
             </Empty>
           ) : (
             <div className="space-y-3">
-              <div className="card grid-bg flex animate-rise items-center gap-4 px-5 py-4">
-                <p className="font-display text-5xl font-bold text-gradient">{total}</p>
+              <div className="card flex animate-rise items-center gap-4 px-5 py-4">
+                <p className="font-display text-5xl font-bold text-ink">{total}</p>
                 <p className="text-sm text-muted">carros en tu colección. Escribe o escanea el código para saber si ya lo tienes.</p>
               </div>
               {latest && <Featured car={latest} lines={L} />}
@@ -80,9 +80,9 @@ export function Home() {
           )
         ) : !top ? (
           <section className="animate-rise space-y-3" aria-live="polite">
-            <div className="rounded-3xl border-2 border-blue/60 bg-blue/10 p-6 text-center">
+            <div className="rounded-3xl bg-blue/12 p-6 text-center">
               <XCircle className="mx-auto mb-2 text-blue" size={40} />
-              <p className="font-display text-3xl font-bold text-blue">NO ESTÁ EN TU COLECCIÓN</p>
+              <p className="font-display text-3xl font-bold text-blue">No está en tu colección</p>
               <p className="mt-2 text-muted">Nada coincide con “{dq}”.</p>
               {canEdit && <Link to={addHref} className="btn btn-primary mt-4"><Plus size={18} /> Agregarlo</Link>}
             </div>
@@ -90,16 +90,16 @@ export function Home() {
           </section>
         ) : (
           <>
-            <section aria-live="polite" className={`animate-rise overflow-hidden rounded-3xl border-2 ${strong ? 'border-ok bg-ok/10' : 'border-orange bg-orange/10'}`}>
+            <section aria-live="polite" className={`animate-rise overflow-hidden rounded-3xl ${strong ? 'bg-ok/15' : 'bg-orange/15'}`}>
               <p className={`flex items-center gap-2 px-5 pt-4 font-display text-3xl font-bold ${strong ? 'text-ok' : 'text-orange'}`}>
                 {strong ? <CheckCircle2 size={32} /> : <CircleHelp size={32} />}
-                {strong ? 'YA LO TIENES' : '¿YA LO TIENES?'}
+                {strong ? 'Ya lo tienes' : '¿Ya lo tienes?'}
               </p>
               <p className="px-5 text-sm text-muted">
                 {top.kind === 'code' ? 'Coincide el código.' : strong ? 'Coincidencia por nombre.' : 'Coincidencia parecida: revisa los datos.'}
                 {hits.length > 1 && ` ${hits.length} resultados.`}
               </p>
-              <Link to={`/carro/${top.car.id}`} className="mt-3 flex gap-4 bg-black/15 p-4">
+              <Link to={`/carro/${top.car.id}`} className="mt-3 flex gap-4 bg-surface/60 p-4">
                 <CarImage image={frontImage(top.car)} urls={urls.data} className="h-28 w-36 shrink-0 overflow-hidden rounded-xl" />
                 <div className="min-w-0 space-y-1">
                   <h2 className="text-xl font-bold leading-tight">{top.car.casting_name}</h2>
@@ -132,7 +132,7 @@ export function Home() {
 function WishNotice({ items }: { items: { id: string; casting_name: string }[] }) {
   if (!items.length) return null
   return (
-    <Link to="/deseados" className="card flex items-center gap-3 border-orange/40 p-4">
+    <Link to="/deseados" className="card flex items-center gap-3 p-4">
       <Heart className="shrink-0 text-orange" fill="currentColor" size={22} />
       <span className="text-sm">
         <b>Está en tu lista de deseados:</b> {items.slice(0, 2).map((w) => w.casting_name).join(', ')}{items.length > 2 && ` y ${items.length - 2} más`}
@@ -146,10 +146,9 @@ function Featured({ car, lines }: { car: import('../lib/types').Car; lines: impo
   const urls = useSignedUrls([img?.storage_path])
   return (
     <Link to={`/carro/${car.id}`} viewTransition style={{ animationDelay: '80ms' }}
-      className="card group relative flex animate-rise items-center gap-3 overflow-hidden p-3 transition hover:border-orange/50 active:scale-[.99]">
-      <span aria-hidden className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-orange/15 blur-2xl" />
+      className="card group relative flex animate-rise items-center gap-3 overflow-hidden p-3 transition active:scale-[.99]">
       <div className="relative min-w-0 flex-1 pl-1">
-        <p className="font-display text-[11px] font-semibold uppercase tracking-[.25em] text-orange">{car.is_sth ? 'Joya de la colección' : 'Último agregado'}</p>
+        <p className="font-display text-[11px] font-semibold text-orange">{car.is_sth ? 'Joya de la colección' : 'Último agregado'}</p>
         <h2 className="mt-1 line-clamp-2 text-xl font-bold leading-tight">{car.casting_name}</h2>
         <p className="mt-0.5 truncate text-sm text-muted">{carSubtitle(car)}</p>
         <div className="mt-2 flex flex-wrap gap-1">{rarities(car, lines).map((r) => <RarityBadge key={r} r={r} />)}</div>

@@ -1,5 +1,7 @@
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { BarChart3, Heart, LayoutGrid, Moon, Plus, Search, Settings, Sun, SunMoon, WifiOff } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
+import { useCollapsedTitle } from '../lib/largeTitle'
 import { useCollection } from '../context/CollectionContext'
 import { ROLE_LABEL } from '../lib/types'
 import { useOnline, useTheme, type Theme } from '../lib/hooks'
@@ -21,16 +23,17 @@ export function Layout() {
   const online = useOnline()
   const [theme, setTheme] = useTheme()
   const ThemeIcon = theme === 'dark' ? Moon : theme === 'light' ? Sun : SunMoon
+  const collapsed = useCollapsedTitle()
   const items = NAV.filter((n) => !n.editor || canEdit)
   // En el formulario la barra inferior se reemplaza por los botones Guardar/Cancelar.
   const { pathname } = useLocation()
   const inForm = /^\/(nuevo|carro\/[^/]+\/editar)$/.test(pathname)
-  // Pestaña activa para el indicador naranja que se desliza (-1 si la página no está en la barra).
+  // Pestaña activa para la pastilla que se desliza (-1 si la página no está en la barra).
   const active = items.findIndex((n) => (n.end ? pathname === n.to : pathname.startsWith(n.to)))
 
   return (
     <div className="min-h-dvh md:flex">
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-1 border-r border-line bg-surface p-4 md:flex">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-1 border-r border-line p-4 md:flex">
         <div className="mb-6"><Logo size="sm" /></div>
         {items.map(({ to, label, Icon, end }) => (
           <NavLink key={to} to={to} end={end}
@@ -44,17 +47,23 @@ export function Layout() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="grid-bg sticky top-0 z-20 border-b border-line bg-bg/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+        <header className={`glass sticky top-0 z-20 border-b pt-[env(safe-area-inset-top)] transition-colors ${collapsed ? 'border-line' : 'border-transparent'}`}>
           <div className="flex h-14 items-center gap-2 px-4">
             <Link to="/" aria-label="Inicio" className="md:hidden"><LogoMark className="h-9 w-9 shrink-0" /></Link>
-            {collections.length > 1 ? (
-              <select aria-label="Colección actual" className="field min-w-0 flex-1 !py-2 font-display font-bold" value={current?.id ?? ''}
-                onChange={(e) => { setCurrentId(e.target.value); nav('/') }}>
-                {collections.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
-            ) : (
-              <span className="min-w-0 flex-1 truncate font-display text-lg font-bold">{current?.name}</span>
-            )}
+            <div className="relative h-11 min-w-0 flex-1">
+              <AnimatePresence initial={false}>
+                <motion.div key={collapsed ? 'titulo' : 'coleccion'} className="absolute inset-0 flex items-center"
+                  initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: .18 }}>
+                  {collapsed ? <span aria-hidden className="truncate text-[17px] font-semibold">{collapsed}</span> :
+                    collections.length > 1 ? (
+                      <select aria-label="Colección actual" className="h-11 min-w-0 max-w-full truncate bg-transparent text-[17px] font-semibold" value={current?.id ?? ''}
+                        onChange={(e) => { setCurrentId(e.target.value); nav('/') }}>
+                        {collections.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                      </select>
+                    ) : <span className="truncate text-[17px] font-semibold">{current?.name}</span>}
+                </motion.div>
+              </AnimatePresence>
+            </div>
             {!online && (
               <span className="flex shrink-0 items-center gap-1 rounded-full bg-blue/15 px-2 py-1 text-xs font-semibold text-blue" role="status">
                 <WifiOff size={14} /> Sin señal
@@ -70,31 +79,20 @@ export function Layout() {
             </Link>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-4 md:pb-10">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-32 pt-3 md:pb-10">
           <div key={pathname} className="relative animate-page-in"><Outlet /></div>
         </main>
       </div>
 
       {!inForm && (
-        <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden">
-          {active >= 0 && !items[active].editor && (
-            <span aria-hidden className="absolute top-0 h-0.5 rounded-full bg-orange transition-transform duration-300 ease-out"
-              style={{ width: `${100 / items.length}%`, transform: `translateX(${active * 100}%) scaleX(.45)` }} />
-          )}
-          {items.map(({ to, label, Icon, end, editor }) =>
-            editor ? (
-              <NavLink key={to} to={to} aria-label="Agregar carro" className="flex flex-1 items-start justify-center">
-                <span className="btn-primary -mt-5 flex h-14 w-14 items-center justify-center rounded-full ring-4 ring-bg transition active:scale-95">
-                  <Plus size={28} strokeWidth={2.6} />
-                </span>
-              </NavLink>
-            ) : (
-              <NavLink key={to} to={to} end={end}
-                className={({ isActive }) => `flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${isActive ? 'text-orange' : 'text-muted'}`}>
-                <Icon size={22} strokeWidth={2.2} />{label}
-              </NavLink>
-            ),
-          )}
+        <nav aria-label="Principal" className="glass glass-float fixed inset-x-3 bottom-[max(.75rem,env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md rounded-full p-1 md:hidden">
+          {items.map(({ to, label, Icon, end }, i) => (
+            <NavLink key={to} to={to} end={end}
+              className={`relative flex min-h-[54px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-semibold ${i === active ? 'text-orange' : 'text-ink/75'}`}>
+              {i === active && <motion.span aria-hidden layoutId="tab" className="absolute inset-0 rounded-full bg-ink/10" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+              <Icon className="relative" size={23} strokeWidth={2} /><span className="relative">{label}</span>
+            </NavLink>
+          ))}
         </nav>
       )}
     </div>

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Check, ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCollection } from '../context/CollectionContext'
@@ -30,14 +31,14 @@ export function Collections() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <PageHeader title="Colecciones" right={<button className="btn btn-secondary text-sm" onClick={() => supabase.auth.signOut()}>Salir</button>} />
+      <PageHeader title="Colecciones" />
       <p className="-mt-4 text-sm text-muted">Sesión: {email}</p>
 
       <section className="card divide-y divide-line">
         {collections.map((c) => (
           <button key={c.id} onClick={() => setCurrentId(c.id)} className="flex w-full items-center justify-between px-4 py-3 text-left">
-            <span className={c.id === current?.id ? 'font-bold text-orange' : ''}>{c.id === current?.id ? '● ' : ''}{c.name}</span>
-            <span className="text-xs text-muted">{ROLE_LABEL[c.role]}</span>
+            <span className="min-w-0"><span className="block truncate">{c.name}</span><span className="block text-sm text-muted">{ROLE_LABEL[c.role]}</span></span>
+            {c.id === current?.id && <Check size={20} className="shrink-0 text-orange" aria-label="Actual" />}
           </button>
         ))}
       </section>
@@ -54,12 +55,13 @@ export function Collections() {
           <Members collectionId={current.id} isOwner={isOwner} myEmail={email ?? ''} />
           {current.role !== 'viewer' && (
             <Link to="/listas" className="card flex items-center justify-between px-4 py-3">
-              <span>Editar listas de marcas y líneas</span><span className="text-muted">→</span>
+              <span>Editar listas de marcas y líneas</span><ChevronRight size={18} className="text-muted" />
             </Link>
           )}
         </>
       )}
-      <p className="pt-4 text-center text-xs text-muted">Diecast Vault es una app personal de colección. Las marcas de juguetes y vehículos mencionadas pertenecen a sus respectivos dueños.</p>
+      <button className="card min-h-12 w-full px-4 text-center text-danger" onClick={() => supabase.auth.signOut()}>Cerrar sesión</button>
+      <p className="text-center text-xs text-muted">Diecast Vault es una app personal de colección. Las marcas de juguetes y vehículos mencionadas pertenecen a sus respectivos dueños.</p>
     </div>
   )
 }
@@ -131,7 +133,7 @@ function Members({ collectionId, isOwner, myEmail }: { collectionId: string; isO
           {q.data!.map((m) => (
             <li key={m.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 px-4 py-3">
               <span className="w-full min-w-0 break-all sm:w-auto sm:flex-1">{m.email}{m.email === myEmail && <span className="text-muted"> (tú)</span>}
-                {!m.user_id && <span className="ml-2 text-xs text-muted">pendiente</span>}</span>
+                {!m.user_id && <span className="ml-2 whitespace-nowrap text-xs text-muted">pendiente</span>}</span>
               {isOwner && m.email !== myEmail ? (
                 <>
                   <select className="field !w-auto flex-1 !py-2 sm:flex-none" value={m.role} aria-label={`Rol de ${m.email}`} onChange={(e) => changeRole(m, e.target.value as Role)}>

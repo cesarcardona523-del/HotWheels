@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { MotionConfig } from 'motion/react'
 import { useAuth } from './context/AuthContext'
 import { CollectionProvider, useCollection } from './context/CollectionContext'
 import { Layout } from './components/Layout'
@@ -21,9 +22,11 @@ export default function App() {
   if (!session) return <Login />
   return (
     <CollectionProvider>
-      <BrowserRouter>
-        <Gate />
-      </BrowserRouter>
+      <MotionConfig reducedMotion="user">
+        <BrowserRouter>
+          <Gate />
+        </BrowserRouter>
+      </MotionConfig>
     </CollectionProvider>
   )
 }

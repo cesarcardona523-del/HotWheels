@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { AlertTriangle } from 'lucide-react'
 import { errorMessage } from '../lib/supabase'
+import { useLargeTitle } from '../lib/largeTitle'
 
 export function Spinner({ label = 'Cargando…' }: { label?: string }) {
   return (
@@ -60,11 +61,12 @@ export function Empty({ title, children, action }: { title: string; children?: R
 }
 
 export function PageHeader({ title, right, kicker }: { title: string; right?: ReactNode; kicker?: string }) {
+  const ref = useLargeTitle(title)
   return (
     <div className="mb-4 flex items-end justify-between gap-3">
       <div>
-        {kicker && <p className="font-display text-xs font-semibold uppercase tracking-[.25em] text-orange">{kicker}</p>}
-        <h1 className="text-2xl font-bold sm:text-3xl">{title}</h1>
+        {kicker && <p className="font-display text-sm text-muted">{kicker}</p>}
+        <h1 ref={ref} className="text-[34px] font-bold leading-[1.15]">{title}</h1>
       </div>
       {right}
     </div>
@@ -73,9 +75,9 @@ export function PageHeader({ title, right, kicker }: { title: string; right?: Re
 
 export function Badge({ children, tone = 'muted' }: { children: ReactNode; tone?: 'muted' | 'orange' | 'blue' }) {
   const cls = {
-    muted: 'bg-surface2 text-muted border-line',
-    orange: 'bg-orange/12 text-orange border-orange/40',
-    blue: 'bg-blue/12 text-blue border-blue/40',
+    muted: 'bg-surface2 text-muted border-transparent',
+    orange: 'bg-orange/12 text-orange border-transparent',
+    blue: 'bg-blue/12 text-blue border-transparent',
   }[tone]
   return <span className={`inline-flex items-center rounded-md border px-1.5 py-0.5 text-xs font-semibold ${cls}`}>{children}</span>
 }

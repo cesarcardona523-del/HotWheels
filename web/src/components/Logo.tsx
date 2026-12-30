@@ -41,10 +41,10 @@ export function Logo({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
     <div className="flex items-center gap-2.5">
       <LogoMark className={`${mark} shrink-0`} />
       <div className="leading-none">
-        <div className={`${title} font-display font-bold uppercase tracking-tight`}>
-          Diecast <span className="text-gradient">Vault</span>
+        <div className={`${title} font-brand font-bold uppercase tracking-tight`}>
+          Diecast <span className="text-brand">Vault</span>
         </div>
-        <div className={`${sub} mt-1 font-display font-semibold uppercase tracking-[.3em] text-muted`}>Colección a escala</div>
+        <div className={`${sub} mt-1 font-brand font-semibold uppercase tracking-[.3em] text-muted`}>Colección a escala</div>
       </div>
     </div>
   )

@@ -72,7 +72,7 @@ export function Summary() {
 
   return (
     <div className="space-y-6">
-      <PageHeader kicker="Telemetría" title="Resumen"
+      <PageHeader title="Resumen"
         right={<Link to="/exportar" className="btn btn-secondary !min-h-10 text-sm"><Download size={16} /> Exportar</Link>} />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -94,10 +94,10 @@ export function Summary() {
                   <Link to={`/catalogo?serie=${encodeURIComponent(s.name)}`} className="block px-4 py-3 hover:bg-surface2">
                     <div className="flex items-baseline justify-between gap-2">
                       <span className="font-semibold">{s.name}</span>
-                      <span className="font-display font-bold text-blue">{have} de {s.total}</span>
+                      <span className="font-display font-semibold text-muted">{have} de {s.total}</span>
                     </div>
                     <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-surface2">
-                      <div className="h-full rounded-full bg-[linear-gradient(90deg,var(--orange),var(--orange-2))]" style={{ width: `${(have / s.total) * 100}%` }} />
+                      <div className="h-full rounded-full bg-orange" style={{ width: `${(have / s.total) * 100}%` }} />
                     </div>
                     <p className="mt-1 text-xs text-muted">Te faltan: {s.missing.slice(0, 12).map((n) => `#${n}`).join(', ')}{s.missing.length > 12 ? '…' : ''}</p>
                   </Link>
@@ -127,14 +127,14 @@ export function Summary() {
 function Kpi({ to, icon, label, value, accent, small, hint }: { to?: string; icon: ReactNode; label: string; value: string; accent?: boolean; small?: boolean; hint?: string }) {
   const body = (
     <>
-      <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted">{icon}{label}</p>
-      <p className={`mt-1 font-display font-bold ${small ? 'text-xl' : 'text-4xl'} ${accent ? 'text-gradient' : 'text-blue'}`}>{value}</p>
+      <p className="flex items-center gap-1.5 text-xs font-semibold text-muted">{icon}{label}</p>
+      <p className={`mt-1 font-display font-bold ${small ? 'text-xl' : 'text-4xl'} ${accent ? 'text-orange' : 'text-ink'}`}>{value}</p>
       {hint && <p className="text-xs text-muted">{hint}</p>}
     </>
   )
   return to
-    ? <Link to={to} className="card grid-bg block animate-rise p-4 transition hover:border-orange/50 active:scale-[.98]">{body}</Link>
-    : <div className="card grid-bg p-4">{body}</div>
+    ? <Link to={to} className="card block animate-rise p-4 transition active:scale-[.98]">{body}</Link>
+    : <div className="card p-4">{body}</div>
 }
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
@@ -160,7 +160,7 @@ function Bars({ title, rows, empty }: { title: string; rows: Row[]; empty: strin
               <Link to={r.to} className="flex items-center gap-3 px-4 py-2 hover:bg-surface2">
                 <span className="w-28 shrink-0 truncate text-sm">{r.label}</span>
                 <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-surface2">
-                  <span className="block h-full rounded-full bg-blue/80" style={{ width: `${(r.n / max) * 100}%` }} />
+                  <span className="block h-full rounded-full bg-orange" style={{ width: `${(r.n / max) * 100}%` }} />
                 </span>
                 <span className="w-8 text-right font-display text-sm font-bold">{r.n}</span>
                 <ChevronRight size={16} className="text-muted" />

@@ -50,7 +50,7 @@ export function Export() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
-      <PageHeader kicker="Tus datos" title="Exportar y respaldar" />
+      <PageHeader title="Exportar y respaldar" />
       {list.length === 0 ? <Empty title="Nada que exportar">La colección aún no tiene carros.</Empty> : (
         <>
           <div className="card space-y-4 p-5">
